@@ -28,9 +28,9 @@ function DroppablePart({ id, children, isDroppable }: DroppablePartProps) {
 interface DroppableHouseProps {
   houseNumber: number | null;
   sign: { name: string; abbr: string, sno: number };
-  planets: string[];
+  planets: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[];
   isLagna: boolean;
-  getPlanetAbbr: (planetId: string) => string;
+  getPlanetAbbr: (planet: { id: string, retrograde: boolean } | null) => string;
 }
 
 export function DroppableHouse({ houseNumber, sign, planets, isLagna, getPlanetAbbr }: DroppableHouseProps) {
@@ -54,11 +54,7 @@ const houseId = `house-${sign.sno}`;
           const planet = planetParts[partNumber-1];
           if (planet) {
             content = (
-              <DraggablePlanet id={planet} styling={false}>
-                <span className="text-xs">
-                  {getPlanetAbbr(planet)}
-                </span>
-              </DraggablePlanet>
+              <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde}></DraggablePlanet>
             );
           }
         }

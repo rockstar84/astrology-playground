@@ -9,11 +9,11 @@ const initialPlanets = [
   { id: 'lagna', name: 'Lagna', abbr: 'La' },
   { id: 'sun', name: 'Sun', abbr: 'Su' },
   { id: 'moon', name: 'Moon', abbr: 'Mo' },
-  { id: 'mars', name: 'Mars', abbr: 'Ma' },
-  { id: 'mercury', name: 'Mercury', abbr: 'Me' },
-  { id: 'jupiter', name: 'Jupiter', abbr: 'Ju' },
-  { id: 'venus', name: 'Venus', abbr: 'Ve' },
-  { id: 'saturn', name: 'Saturn', abbr: 'Sa' },
+  { id: 'mars', name: 'Mars', abbr: 'Ma', canRetrograde: true },
+  { id: 'mercury', name: 'Mercury', abbr: 'Me', canRetrograde: true },
+  { id: 'jupiter', name: 'Jupiter', abbr: 'Ju', canRetrograde: true },
+  { id: 'venus', name: 'Venus', abbr: 'Ve', canRetrograde: true },
+  { id: 'saturn', name: 'Saturn', abbr: 'Sa', canRetrograde: true },
   { id: 'rahu', name: 'Rahu', abbr: 'Ra' },
   { id: 'ketu', name: 'Ketu', abbr: 'Ke' },
 ];
@@ -34,19 +34,32 @@ const ASTRO_SIGNS = [
 ];
 
 export default function Home() {
-  const [houseContents, setHouseContents] = useState<{ [key: number]: (string | null)[] }>({});
+  const [houseContents, setHouseContents] = useState<{ [key: number]: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[] }>({});
   const [selectedLanguage, setSelectedLanguage] = useState<string>('English');
   const [chartView, setChartView] = useState<'signs' | 'houses'>('houses');
   const [lagnaHouse, setLagnaHouse] = useState<number | null>(null);
+  const [retrogradeState, setRetrogradeState] = useState<{ [key: string]: boolean }>({});
 
   const resetChart = () => {
     setHouseContents({});
     setLagnaHouse(null);
   };
 
+  const toggleRetrograde = (planetId: string) => {
+    setRetrogradeState(prevState => {
+      console.log("Toggling retrograde for", planetId, "from", prevState[planetId]);
+      return ({
+      ...prevState,
+      [planetId]: !prevState[planetId],
+    })});
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     const activeId = active.id.toString();
+    if (event.delta.x === 0 && event.delta.y === 0) {
+      return; // No movement, ignore
+    }
 
     if (activeId === 'lagna') {
       if (over && over.id.toString().startsWith('house-')) {
@@ -64,7 +77,7 @@ export default function Home() {
 
       // Remove planet from its previous position
       for (const houseKey in newContents) {
-        newContents[houseKey] = newContents[houseKey].map(p => (p === activeId ? null : p));
+        newContents[houseKey] = newContents[houseKey].map(p => (p?.id === activeId ? null : p));
       }
 
       // If dropped on a valid droppable, place it there
@@ -76,14 +89,10 @@ export default function Home() {
         if (!newContents[houseIndex]) {
           newContents[houseIndex] = Array(9).fill(null);
         }
-
         // Place planet in the new part, only if the part is empty
         if (newContents[houseIndex][partIndex] === null) {
-          if (activeId === 'lagna') {
-            newContents[houseIndex][1] = activeId;
-          } else {
-            newContents[houseIndex][partIndex] = activeId;
-          }
+          let plnt = initialPlanets.find(p => p.id === activeId);
+          newContents[houseIndex][partIndex] = { id: activeId, retrograde: !!retrogradeState[activeId], abbr: plnt ? plnt.abbr : activeId, name: plnt ? plnt.name : activeId};
         }
       }
       
@@ -93,14 +102,19 @@ export default function Home() {
 
   const getPlanet = (id: string) => initialPlanets.find(p => p.id === id);
   const getPlanetName = (id: string) => getPlanet(id)?.name || id;
-  const getPlanetAbbr = (id: string) => getPlanet(id)?.abbr || '';
+  const getPlanetAbbr = (planet: { id: string, retrograde: boolean } | null) => {
+    if (!planet) return '';
+    const p = getPlanet(planet.id);
+    if (!p) return '';
+    return planet.retrograde ? `*${p.abbr}` : p.abbr;
+  };
 
   const generatePrompt = () => {
     // ... (prompt generation logic can be updated later)
   };
 
   const languages = ['English', 'Telugu', 'Hindi', 'Tamil', 'Kannada', 'Malayalam'];
-  const allPlanetsInHouses = Object.values(houseContents).flat();
+  const allPlanetsInHouses = Object.values(houseContents).flat().filter(p => p).map(p => p!.id);
   const availablePlanets = initialPlanets.filter(p => !allPlanetsInHouses.includes(p.id));
 
   const getDisplayHouseNumber = (gridPosition: number) => {
@@ -118,7 +132,7 @@ export default function Home() {
       <DroppableHouse
         houseNumber={displayHouseNumber}
         sign={sign}
-        planets={planets as string[]}
+        planets={planets}
         isLagna={isLagna}
         getPlanetAbbr={getPlanetAbbr}
       />
@@ -143,9 +157,10 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-4">Planets</h2>
             <div className="space-y-2">
               {availablePlanets.map(planet => (
-                <DraggablePlanet key={planet.id} id={planet.id}>
-                  {planet.name}
-                </DraggablePlanet>
+                <div key={planet.id} className="flex items-center">
+                  <DraggablePlanet planet={planet} toggleRetrograde={toggleRetrograde} retrogradeState={retrogradeState[planet.id]}>
+                  </DraggablePlanet>
+                </div>
               ))}
             </div>
           </aside>
