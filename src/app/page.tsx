@@ -212,7 +212,7 @@ export default function Home() {
                     {Object.entries(selectedRasiAttributes).map(([key, value]) => (
                       <Fragment key={key}>
                         <div>{key.charAt(0).toUpperCase() + key.slice(1)}</div>
-                        <div>{Array.isArray(value) ? value.join(', ') : value}</div>
+                        <div>{Array.isArray(value) ? value.join(', ') as string : value as string}</div>
                       </Fragment>
                     ))}
                   </>
