@@ -1,65 +1,182 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from 'react';
+import { DndContext, DragEndEvent } from '@dnd-kit/core';
+import { DraggablePlanet } from '../components/DraggablePlanet';
+import { DroppableHouse } from '../components/DroppableHouse';
+
+const initialPlanets = [
+  { id: 'lagna', name: 'Lagna', abbr: 'La' },
+  { id: 'sun', name: 'Sun', abbr: 'Su' },
+  { id: 'moon', name: 'Moon', abbr: 'Mo' },
+  { id: 'mars', name: 'Mars', abbr: 'Ma' },
+  { id: 'mercury', name: 'Mercury', abbr: 'Me' },
+  { id: 'jupiter', name: 'Jupiter', abbr: 'Ju' },
+  { id: 'venus', name: 'Venus', abbr: 'Ve' },
+  { id: 'saturn', name: 'Saturn', abbr: 'Sa' },
+  { id: 'rahu', name: 'Rahu', abbr: 'Ra' },
+  { id: 'ketu', name: 'Ketu', abbr: 'Ke' },
+];
+
+const ASTRO_SIGNS = [
+  { id: 'aries', name: 'Aries', abbr: 'Ar', sno: 1 },
+  { id: 'taurus', name: 'Taurus', abbr: 'Ta', sno: 2 },
+  { id: 'gemini', name: 'Gemini', abbr: 'Ge', sno: 3 },
+  { id: 'cancer', name: 'Cancer', abbr: 'Ca', sno: 4 },
+  { id: 'leo', name: 'Leo', abbr: 'Le', sno: 5 },
+  { id: 'virgo', name: 'Virgo', abbr: 'Vi', sno: 6 },
+  { id: 'libra', name: 'Libra', abbr: 'Li', sno: 7 },
+  { id: 'scorpio', name: 'Scorpio', abbr: 'Sc', sno: 8 },
+  { id: 'sagittarius', name: 'Sagittarius', abbr: 'Sa', sno: 9 },
+  { id: 'capricorn', name: 'Capricorn', abbr: 'Cp', sno: 10 },
+  { id: 'aquarius', name: 'Aquarius', abbr: 'Aq', sno: 11 },
+  { id: 'pisces', name: 'Pisces', abbr: 'Pi', sno: 12 },
+];
 
 export default function Home() {
+  const [houseContents, setHouseContents] = useState<{ [key: number]: (string | null)[] }>({});
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('English');
+  const [chartView, setChartView] = useState<'signs' | 'houses'>('houses');
+  const [lagnaHouse, setLagnaHouse] = useState<number | null>(null);
+
+  const resetChart = () => {
+    setHouseContents({});
+    setLagnaHouse(null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    const activeId = active.id.toString();
+
+    if (activeId === 'lagna') {
+      if (over && over.id.toString().startsWith('house-')) {
+        const [_, house, part] = over.id.toString().split('-');
+        setLagnaHouse(parseInt(house, 10) + 1);
+      } else {
+        setLagnaHouse(null);
+      }
+      return;
+    }
+
+    // For planets
+    setHouseContents(prevContents => {
+      const newContents = { ...prevContents };
+
+      // Remove planet from its previous position
+      for (const houseKey in newContents) {
+        newContents[houseKey] = newContents[houseKey].map(p => (p === activeId ? null : p));
+      }
+
+      // If dropped on a valid droppable, place it there
+      if (over && over.id.toString().startsWith('house-')) {
+        const [_1, house, _2, part] = over.id.toString().split('-');
+        const houseIndex = parseInt(house, 10) + 1;
+        const partIndex = parseInt(part, 10) - 1;
+
+        if (!newContents[houseIndex]) {
+          newContents[houseIndex] = Array(9).fill(null);
+        }
+
+        // Place planet in the new part, only if the part is empty
+        if (newContents[houseIndex][partIndex] === null) {
+          if (activeId === 'lagna') {
+            newContents[houseIndex][1] = activeId;
+          } else {
+            newContents[houseIndex][partIndex] = activeId;
+          }
+        }
+      }
+      
+      return newContents;
+    });
+  };
+
+  const getPlanet = (id: string) => initialPlanets.find(p => p.id === id);
+  const getPlanetName = (id: string) => getPlanet(id)?.name || id;
+  const getPlanetAbbr = (id: string) => getPlanet(id)?.abbr || '';
+
+  const generatePrompt = () => {
+    // ... (prompt generation logic can be updated later)
+  };
+
+  const languages = ['English', 'Telugu', 'Hindi', 'Tamil', 'Kannada', 'Malayalam'];
+  const allPlanetsInHouses = Object.values(houseContents).flat();
+  const availablePlanets = initialPlanets.filter(p => !allPlanetsInHouses.includes(p.id));
+
+  const getDisplayHouseNumber = (gridPosition: number) => {
+    if (lagnaHouse === null) return null;
+    return ((gridPosition - lagnaHouse + 12) % 12) + 1;
+  };
+
+  const renderHouse = (gridPosition: number) => {
+    const displayHouseNumber = getDisplayHouseNumber(gridPosition);
+    const sign = ASTRO_SIGNS[(gridPosition - 2 + 12) % 12];
+    const planets = houseContents[gridPosition] || [];
+    const isLagna = lagnaHouse === gridPosition;
+
+    return (
+      <DroppableHouse
+        houseNumber={displayHouseNumber}
+        sign={sign}
+        planets={planets as string[]}
+        isLagna={isLagna}
+        getPlanetAbbr={getPlanetAbbr}
+      />
+    );
+  };
+
+  const houseGrid = [
+    { pos: 1, style: "col-start-1 row-start-1" }, { pos: 2, style: "col-start-2 row-start-1" }, { pos: 3, style: "col-start-3 row-start-1" }, { pos: 4, style: "col-start-4 row-start-1" },
+    { pos: 12, style: "col-start-1 row-start-2" }, { pos: 5, style: "col-start-4 row-start-2" },
+    { pos: 11, style: "col-start-1 row-start-3" }, { pos: 6, style: "col-start-4 row-start-3" },
+    { pos: 10, style: "col-start-1 row-start-4" }, { pos: 9, style: "col-start-2 row-start-4" }, { pos: 8, style: "col-start-3 row-start-4" }, { pos: 7, style: "col-start-4 row-start-4" },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <DndContext onDragEnd={handleDragEnd}>
+      <div className="min-h-screen flex flex-col">
+        <header className="bg-gray-800 text-white p-4 shadow-md">
+          <h1 className="text-2xl font-bold text-center">Astrology Playground</h1>
+        </header>
+        <main className="flex flex-1 p-4">
+          <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner mr-4">
+            <h2 className="text-xl font-semibold mb-4">Planets</h2>
+            <div className="space-y-2">
+              {availablePlanets.map(planet => (
+                <DraggablePlanet key={planet.id} id={planet.id}>
+                  {planet.name}
+                </DraggablePlanet>
+              ))}
+            </div>
+          </aside>
+          <section className="flex-1 bg-gray-800 p-4 rounded-lg shadow-inner">
+            <div className="flex justify-between items-center mb-4">
+              <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Reset</button>
+              <div className="flex space-x-2">
+                <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>Signs</button>
+                <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>Houses</button>
+              </div>
+              <div className="flex space-x-2">
+                {languages.map(lang => (<button key={lang} onClick={() => setSelectedLanguage(lang)} className={`py-2 px-3 rounded text-sm ${selectedLanguage === lang ? 'bg-green-600' : 'bg-gray-600 hover:bg-gray-700'} text-white`}>{lang}</button>))}
+              </div>
+            </div>
+            <h2 className="text-xl font-semibold mb-4 text-center">Birth Chart</h2>
+            <div className="w-full max-w-sm mx-auto">
+              <div className="grid grid-cols-4 grid-rows-4 aspect-square">
+                {houseGrid.map(h => (
+                  <div key={h.pos} className={h.style}>{renderHouse(h.pos)}</div>
+                ))}
+                <div className="col-start-2 row-start-2 col-span-2 row-span-2 bg-gray-700 flex items-center justify-center rounded">
+                  
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+        <footer className="bg-gray-800 p-4 shadow-md mt-4">
+        </footer>
+      </div>
+    </DndContext>
   );
 }
+
