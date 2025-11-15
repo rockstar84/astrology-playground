@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
 import { DroppableHouse } from '../components/DroppableHouse';
 import { translations } from '../translations';
 import { LanguageDropdown } from '../components/LanguageDropdown';
+import { rasiAttributes } from '../data/rasiAttributes';
 
 type TranslationKeys = keyof (typeof translations)['English'];
 
@@ -15,9 +16,17 @@ export default function Home() {
   const [chartView, setChartView] = useState<'signs' | 'houses'>('houses');
   const [lagnaHouse, setLagnaHouse] = useState<number | null>(null);
   const [retrogradeState, setRetrogradeState] = useState<{ [key: string]: boolean }>({});
+  const [selectedRasi, setSelectedRasi] = useState<string | null>(null);
+  const [selectedRasiAttributes, setSelectedRasiAttributes] = useState<any | null>(null);
 
   const t = (key: TranslationKeys) => {
     return translations[selectedLanguage as keyof typeof translations][key] || key;
+  };
+
+  const handleRasiClick = (id: any) => {
+    setSelectedRasi(id);
+    debugger
+    setSelectedRasiAttributes(rasiAttributes[id]);
   };
 
   const initialPlanets = [
@@ -57,9 +66,10 @@ export default function Home() {
     setRetrogradeState(prevState => {
       console.log("Toggling retrograde for", planetId, "from", prevState[planetId]);
       return ({
-      ...prevState,
-      [planetId]: !prevState[planetId],
-    })});
+        ...prevState,
+        [planetId]: !prevState[planetId],
+      })
+    });
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -99,26 +109,13 @@ export default function Home() {
         }
         // Place planet in the new part, only if the part is empty
         if (newContents[houseIndex][partIndex] === null) {
-          let plnt = initialPlanets.find(p => p.id === activeId);
-          newContents[houseIndex][partIndex] = { id: activeId, retrograde: !!retrogradeState[activeId], abbr: plnt ? plnt.abbr : activeId, name: plnt ? plnt.name : activeId};
+          const plnt = initialPlanets.find(p => p.id === activeId);
+          newContents[houseIndex][partIndex] = { id: activeId, retrograde: !!retrogradeState[activeId], abbr: plnt ? plnt.abbr : activeId, name: plnt ? plnt.name : activeId };
         }
       }
-      
+
       return newContents;
     });
-  };
-
-  const getPlanet = (id: string) => initialPlanets.find(p => p.id === id);
-  const getPlanetName = (id: string) => getPlanet(id)?.name || id;
-  const getPlanetAbbr = (planet: { id: string, retrograde: boolean } | null) => {
-    if (!planet) return '';
-    const p = initialPlanets.find(pl => pl.id === planet.id);
-    if (!p) return '';
-    return planet.retrograde ? `*${t(p.abbr as TranslationKeys)}` : t(p.abbr as TranslationKeys);
-  };
-
-  const generatePrompt = () => {
-    // ... (prompt generation logic can be updated later)
   };
 
   const languages = ['English', 'Telugu', 'Hindi', 'Tamil', 'Kannada', 'Malayalam'];
@@ -139,12 +136,12 @@ export default function Home() {
     return (
       <DroppableHouse
         houseNumber={displayHouseNumber}
-        sign={{...sign, abbr: t(sign.abbr as TranslationKeys)}}
+        sign={{ ...sign, abbr: t(sign.abbr as TranslationKeys) }}
         planets={planets}
         isLagna={isLagna}
-        getPlanetAbbr={getPlanetAbbr}
         toggleRetrograde={toggleRetrograde}
         t={t}
+        onRasiClick={handleRasiClick}
       />
     );
   };
@@ -173,8 +170,7 @@ export default function Home() {
             <div className="space-y-2">
               {availablePlanets.map(planet => (
                 <div key={planet.id} className="flex items-center">
-                  <DraggablePlanet planet={{...planet, name: t(planet.name as TranslationKeys)}} toggleRetrograde={toggleRetrograde} retrogradeState={retrogradeState[planet.id]}>
-                  </DraggablePlanet>
+                  <DraggablePlanet planet={{ ...planet, name: t(planet.name as TranslationKeys) }} toggleRetrograde={toggleRetrograde} retrogradeState={retrogradeState[planet.id]}></DraggablePlanet>
                 </div>
               ))}
             </div>
@@ -188,14 +184,41 @@ export default function Home() {
               </div>
             </div>
             <h2 className="text-xl font-semibold mb-4 text-center">{t('Birth Chart')}</h2>
-            <div className="w-full max-w-sm mx-auto">
-              <div className="grid grid-cols-4 grid-rows-4 aspect-square">
+            <div className="flex justify-around">
+              <div className="grid grid-cols-4 grid-rows-4">
                 {houseGrid.map(h => (
                   <div key={h.pos} className={h.style}>{renderHouse(h.pos)}</div>
                 ))}
-                <div className="col-start-2 row-start-2 col-span-2 row-span-2 bg-gray-700 flex items-center justify-center rounded">
-                  
+                <div className="col-start-2 row-start-2 col-span-2 row-span-2 bg-gray-700 flex flex-col items-center justify-center rounded">
+                  <div>11/11/2025 21:27:00</div>
+                  <div>IST(5.5) DST: No</div>
+                  <div>Lat: 17:28N Log: 78:20E</div>
                 </div>
+              </div>
+              <div className="grid grid-cols-4 grid-rows-4">
+                {houseGrid.map(h => (
+                  <div key={h.pos + "1"} className={h.style}>{renderHouse(h.pos)}</div>
+                ))}
+                <div className="col-start-2 row-start-2 col-span-2 row-span-2 bg-gray-700 flex flex-col items-center justify-center rounded">
+                  <div>11/11/2025 21:27:00</div>
+                  <div>IST(5.5) DST: No</div>
+                  <div>Lat: 17:28N Log: 78:20E</div>
+                </div>
+              </div>
+              <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 px-4 bg-gray-700 p-2">
+                {selectedRasi ? (
+                  <>
+                    <div>Name</div><div>{selectedRasi}</div>
+                    {Object.entries(selectedRasiAttributes).map(([key, value]) => (
+                      <Fragment key={key}>
+                        <div>{key.charAt(0).toUpperCase() + key.slice(1)}</div>
+                        <div>{Array.isArray(value) ? value.join(', ') : value}</div>
+                      </Fragment>
+                    ))}
+                  </>
+                ) : (
+                  <p>Click on a Rasi to see details.</p>
+                )}
               </div>
             </div>
           </section>

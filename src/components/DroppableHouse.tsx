@@ -27,15 +27,15 @@ function DroppablePart({ id, children, isDroppable }: DroppablePartProps) {
 
 interface DroppableHouseProps {
   houseNumber: number | null;
-  sign: { name: string; abbr: string, sno: number };
+  sign: { id: string, name: string; abbr: string, sno: number };
   planets: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[];
   isLagna: boolean;
-  getPlanetAbbr: (planet: { id: string, retrograde: boolean } | null) => string;
   toggleRetrograde: (planetId: string) => void;
-  t: (key: string) => string;
+  t: (key: any) => string;
+  onRasiClick: (rasiName: string) => void;
 }
 
-export function DroppableHouse({ houseNumber, sign, planets, isLagna, getPlanetAbbr, toggleRetrograde, t }: DroppableHouseProps) {
+export function DroppableHouse({ houseNumber, sign, planets, isLagna, toggleRetrograde, t, onRasiClick }: DroppableHouseProps) {
 const houseId = `house-${sign.sno}`;
   const parts = Array.from({ length: 9 }, (_, i) => i + 1);
   const planetParts = [...planets]; // Copy of planets to iterate over
@@ -47,7 +47,7 @@ const houseId = `house-${sign.sno}`;
         let content = null;
 
         if (partNumber === 1) {
-          content = <span className="text-xs font-bold text-blue-300">{sign.abbr}</span>;
+          content = <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{sign.abbr}</span>;
         } else if (partNumber === 2 && isLagna) {
           content = <span className="text-red-400">{t('La')}</span>;
         } else if (partNumber === 3) {
