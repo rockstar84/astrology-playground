@@ -4,41 +4,49 @@ import React, { useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
 import { DroppableHouse } from '../components/DroppableHouse';
+import { translations } from '../translations';
+import { LanguageDropdown } from '../components/LanguageDropdown';
 
-const initialPlanets = [
-  { id: 'lagna', name: 'Lagna', abbr: 'La' },
-  { id: 'sun', name: 'Sun', abbr: 'Su' },
-  { id: 'moon', name: 'Moon', abbr: 'Mo' },
-  { id: 'mars', name: 'Mars', abbr: 'Ma', canRetrograde: true },
-  { id: 'mercury', name: 'Mercury', abbr: 'Me', canRetrograde: true },
-  { id: 'jupiter', name: 'Jupiter', abbr: 'Ju', canRetrograde: true },
-  { id: 'venus', name: 'Venus', abbr: 'Ve', canRetrograde: true },
-  { id: 'saturn', name: 'Saturn', abbr: 'Sa', canRetrograde: true },
-  { id: 'rahu', name: 'Rahu', abbr: 'Ra' },
-  { id: 'ketu', name: 'Ketu', abbr: 'Ke' },
-];
-
-const ASTRO_SIGNS = [
-  { id: 'aries', name: 'Aries', abbr: 'Ar', sno: 1 },
-  { id: 'taurus', name: 'Taurus', abbr: 'Ta', sno: 2 },
-  { id: 'gemini', name: 'Gemini', abbr: 'Ge', sno: 3 },
-  { id: 'cancer', name: 'Cancer', abbr: 'Ca', sno: 4 },
-  { id: 'leo', name: 'Leo', abbr: 'Le', sno: 5 },
-  { id: 'virgo', name: 'Virgo', abbr: 'Vi', sno: 6 },
-  { id: 'libra', name: 'Libra', abbr: 'Li', sno: 7 },
-  { id: 'scorpio', name: 'Scorpio', abbr: 'Sc', sno: 8 },
-  { id: 'sagittarius', name: 'Sagittarius', abbr: 'Sa', sno: 9 },
-  { id: 'capricorn', name: 'Capricorn', abbr: 'Cp', sno: 10 },
-  { id: 'aquarius', name: 'Aquarius', abbr: 'Aq', sno: 11 },
-  { id: 'pisces', name: 'Pisces', abbr: 'Pi', sno: 12 },
-];
+type TranslationKeys = keyof (typeof translations)['English'];
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: number]: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[] }>({});
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('English');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('Telugu');
   const [chartView, setChartView] = useState<'signs' | 'houses'>('houses');
   const [lagnaHouse, setLagnaHouse] = useState<number | null>(null);
   const [retrogradeState, setRetrogradeState] = useState<{ [key: string]: boolean }>({});
+
+  const t = (key: TranslationKeys) => {
+    return translations[selectedLanguage as keyof typeof translations][key] || key;
+  };
+
+  const initialPlanets = [
+    { id: 'lagna', name: t('Lagna'), abbr: t('La') },
+    { id: 'sun', name: t('Sun'), abbr: t('Su') },
+    { id: 'moon', name: t('Moon'), abbr: t('Mo') },
+    { id: 'mars', name: t('Mars'), abbr: t('Ma'), canRetrograde: true },
+    { id: 'mercury', name: t('Mercury'), abbr: t('Me'), canRetrograde: true },
+    { id: 'jupiter', name: t('Jupiter'), abbr: t('Ju'), canRetrograde: true },
+    { id: 'venus', name: t('Venus'), abbr: t('Ve'), canRetrograde: true },
+    { id: 'saturn', name: t('Saturn'), abbr: t('Sa'), canRetrograde: true },
+    { id: 'rahu', name: t('Rahu'), abbr: t('Ra') },
+    { id: 'ketu', name: t('Ketu'), abbr: t('Ke') },
+  ];
+
+  const ASTRO_SIGNS = [
+    { id: 'aries', name: t('Aries'), abbr: t('Ar'), sno: 1 },
+    { id: 'taurus', name: t('Taurus'), abbr: t('Ta'), sno: 2 },
+    { id: 'gemini', name: t('Gemini'), abbr: t('Ge'), sno: 3 },
+    { id: 'cancer', name: t('Cancer'), abbr: t('Ca'), sno: 4 },
+    { id: 'leo', name: t('Leo'), abbr: t('Le'), sno: 5 },
+    { id: 'virgo', name: t('Virgo'), abbr: t('Vi'), sno: 6 },
+    { id: 'libra', name: t('Libra'), abbr: t('Li'), sno: 7 },
+    { id: 'scorpio', name: t('Scorpio'), abbr: t('Sc'), sno: 8 },
+    { id: 'sagittarius', name: t('Sagittarius'), abbr: t('Sg'), sno: 9 },
+    { id: 'capricorn', name: t('Capricorn'), abbr: t('Cp'), sno: 10 },
+    { id: 'aquarius', name: t('Aquarius'), abbr: t('Aq'), sno: 11 },
+    { id: 'pisces', name: t('Pisces'), abbr: t('Pi'), sno: 12 },
+  ];
 
   const resetChart = () => {
     setHouseContents({});
@@ -104,9 +112,9 @@ export default function Home() {
   const getPlanetName = (id: string) => getPlanet(id)?.name || id;
   const getPlanetAbbr = (planet: { id: string, retrograde: boolean } | null) => {
     if (!planet) return '';
-    const p = getPlanet(planet.id);
+    const p = initialPlanets.find(pl => pl.id === planet.id);
     if (!p) return '';
-    return planet.retrograde ? `*${p.abbr}` : p.abbr;
+    return planet.retrograde ? `*${t(p.abbr as TranslationKeys)}` : t(p.abbr as TranslationKeys);
   };
 
   const generatePrompt = () => {
@@ -131,10 +139,12 @@ export default function Home() {
     return (
       <DroppableHouse
         houseNumber={displayHouseNumber}
-        sign={sign}
+        sign={{...sign, abbr: t(sign.abbr as TranslationKeys)}}
         planets={planets}
         isLagna={isLagna}
         getPlanetAbbr={getPlanetAbbr}
+        toggleRetrograde={toggleRetrograde}
+        t={t}
       />
     );
   };
@@ -149,16 +159,21 @@ export default function Home() {
   return (
     <DndContext onDragEnd={handleDragEnd}>
       <div className="min-h-screen flex flex-col">
-        <header className="bg-gray-800 text-white p-4 shadow-md">
-          <h1 className="text-2xl font-bold text-center">Astrology Playground</h1>
+        <header className="bg-gray-800 text-white p-4 shadow-md flex justify-between items-center">
+          <h1 className="text-2xl font-bold">{t('Astrology Playground')}</h1>
+          <LanguageDropdown
+            languages={languages}
+            selectedLanguage={selectedLanguage}
+            setSelectedLanguage={setSelectedLanguage}
+          />
         </header>
         <main className="flex flex-1 p-4">
           <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner mr-4">
-            <h2 className="text-xl font-semibold mb-4">Planets</h2>
+            <h2 className="text-xl font-semibold mb-4">{t('Planets')}</h2>
             <div className="space-y-2">
               {availablePlanets.map(planet => (
                 <div key={planet.id} className="flex items-center">
-                  <DraggablePlanet planet={planet} toggleRetrograde={toggleRetrograde} retrogradeState={retrogradeState[planet.id]}>
+                  <DraggablePlanet planet={{...planet, name: t(planet.name as TranslationKeys)}} toggleRetrograde={toggleRetrograde} retrogradeState={retrogradeState[planet.id]}>
                   </DraggablePlanet>
                 </div>
               ))}
@@ -166,16 +181,13 @@ export default function Home() {
           </aside>
           <section className="flex-1 bg-gray-800 p-4 rounded-lg shadow-inner">
             <div className="flex justify-between items-center mb-4">
-              <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Reset</button>
+              <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">{t('Reset')}</button>
               <div className="flex space-x-2">
-                <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>Signs</button>
-                <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>Houses</button>
-              </div>
-              <div className="flex space-x-2">
-                {languages.map(lang => (<button key={lang} onClick={() => setSelectedLanguage(lang)} className={`py-2 px-3 rounded text-sm ${selectedLanguage === lang ? 'bg-green-600' : 'bg-gray-600 hover:bg-gray-700'} text-white`}>{lang}</button>))}
+                <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Signs')}</button>
+                <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Houses')}</button>
               </div>
             </div>
-            <h2 className="text-xl font-semibold mb-4 text-center">Birth Chart</h2>
+            <h2 className="text-xl font-semibold mb-4 text-center">{t('Birth Chart')}</h2>
             <div className="w-full max-w-sm mx-auto">
               <div className="grid grid-cols-4 grid-rows-4 aspect-square">
                 {houseGrid.map(h => (
@@ -194,4 +206,3 @@ export default function Home() {
     </DndContext>
   );
 }
-

@@ -31,9 +31,11 @@ interface DroppableHouseProps {
   planets: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[];
   isLagna: boolean;
   getPlanetAbbr: (planet: { id: string, retrograde: boolean } | null) => string;
+  toggleRetrograde: (planetId: string) => void;
+  t: (key: string) => string;
 }
 
-export function DroppableHouse({ houseNumber, sign, planets, isLagna, getPlanetAbbr }: DroppableHouseProps) {
+export function DroppableHouse({ houseNumber, sign, planets, isLagna, getPlanetAbbr, toggleRetrograde, t }: DroppableHouseProps) {
 const houseId = `house-${sign.sno}`;
   const parts = Array.from({ length: 9 }, (_, i) => i + 1);
   const planetParts = [...planets]; // Copy of planets to iterate over
@@ -47,14 +49,14 @@ const houseId = `house-${sign.sno}`;
         if (partNumber === 1) {
           content = <span className="text-xs font-bold text-blue-300">{sign.abbr}</span>;
         } else if (partNumber === 2 && isLagna) {
-          content = <span className="text-red-400">La</span>;
+          content = <span className="text-red-400">{t('La')}</span>;
         } else if (partNumber === 3) {
           content = <span className="text-xs text-gray-400">{houseNumber !== null ? `${houseNumber}` : ''}</span>;
         } else {
           const planet = planetParts[partNumber-1];
           if (planet) {
             content = (
-              <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde}></DraggablePlanet>
+              <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde}></DraggablePlanet>
             );
           }
         }
