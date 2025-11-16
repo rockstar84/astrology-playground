@@ -7,13 +7,29 @@ import { DroppableHouse } from '../components/DroppableHouse';
 import { translations } from '../translations';
 import type { TranslationKeys, Language } from '../translations';
 import { LanguageDropdown } from '../components/LanguageDropdown';
-import { rasiAttributes } from '../data/rasiAttributes';
-import { houseAttributes } from '../data/houseAttributes';
-import { planetAttributes } from '../data/planetAttributes';
+import { rasiAttributes, RasiAttributes } from '../data/rasiAttributes';
+import { houseAttributes, HouseAttributes } from '../data/houseAttributes';
+import { planetAttributes, PlanetAttributes as PlanetAttributesType } from '../data/planetAttributes';
+import { starAttributes } from '../data/starAttributes';
 import { getStarAndPada } from '@/calcUtil';
 
 // type TranslationKeys = keyof (typeof translations)['English'];
 export type Planet = { id: string, name: string, abbr: string, retrograde: boolean, location: number };
+
+interface PlanetAttributes extends PlanetAttributesType {
+  retrograde?: string;
+  sign?: string;
+  house?: string;
+  location?: string;
+  relativeLocation?: string;
+  star?: string;
+  starLord?: string;
+  padaLord?: string;
+  deity?: string;
+  symbol?: string;
+  guna?: string;
+  animal?: string;
+}
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: number]: (Planet | null)[] }>({});
@@ -22,17 +38,29 @@ export default function Home() {
   const [lagnaHouse, setLagnaHouse] = useState<number | null>(null);
   const [retrogradeState, setRetrogradeState] = useState<{ [key: string]: boolean }>({});
   const [selectedRasi, setSelectedRasi] = useState<string | null>(null);
-  const [selectedRasiAttributes, setSelectedRasiAttributes] = useState<any | null>(null);
+  const [selectedRasiAttributes, setSelectedRasiAttributes] = useState<RasiAttributes | null>(null);
   const [selectedHouseNumber, setSelectedHouseNumber] = useState<number | null>(null);
-  const [selectedHouseAttributes, setSelectedHouseAttributes] = useState<any | null>(null);
+  const [selectedHouseAttributes, setSelectedHouseAttributes] = useState<HouseAttributes | null>(null);
   const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
-  const [selectedPlanetAttributes, setSelectedPlanetAttributes] = useState<any | null>(null);
+  const [selectedPlanetAttributes, setSelectedPlanetAttributes] = useState<PlanetAttributes | null>(null);
 
   const t = (key: TranslationKeys): string => {
-    return translations[selectedLanguage][key] || key;
+    if (key === null || key === undefined) {
+      return 'null key value';
+    }
+    if (typeof key !== 'string') {
+      return key;
+    }
+    if (typeof translations[selectedLanguage][key] === 'string') {
+      return translations[selectedLanguage][key] || key;
+    } else {
+      // find key with case insensitive match
+      const foundKey = Object.keys(translations[selectedLanguage]).find(k => k.toLowerCase() === key.toLowerCase());
+      return foundKey ? (translations[selectedLanguage][foundKey as TranslationKeys] || key) : key;
+    }
   };
 
-  const handleRasiClick = (id: any) => {
+  const handleRasiClick = (id: string) => {
     setSelectedRasi(id);
     setSelectedRasiAttributes(rasiAttributes[id as keyof typeof rasiAttributes]);
     setSelectedHouseNumber(null); // Clear house selection
@@ -50,20 +78,29 @@ export default function Home() {
     setSelectedPlanetAttributes(null); // Clear planet attributes
   };
 
-  const handlePlanetClick = (planet: Planet, signId: any, houseNumber: number) => {
+  const handlePlanetClick = (planet: Planet, signId: string, houseNumber: number) => {
     setSelectedPlanetId(planet.id);
-    let attributes = planetAttributes[planet.id as keyof typeof planetAttributes] as any;
-    attributes.retrograte = planet.retrograde ? "Yes" : "No";
+    const attributes: PlanetAttributes = { ...planetAttributes[planet.id as keyof typeof planetAttributes] };
+    attributes.retrograde = planet.retrograde ? "Yes" : "No";
     attributes.sign = signId;
     attributes.house = isNaN(houseNumber) ? "" : houseNumber + "";
     const signIdx = ASTRO_SIGNS.findIndex(s => s.id === signId) + 1;
     attributes.location = ((signIdx - 1) * 30 + planet.location).toFixed(2) + "°";
     attributes.relativeLocation = planet.location.toFixed(2) + "°";
-    const star = getStarAndPada(parseFloat(attributes.location )as number);
-    attributes.star = `${star.name} - Pada ${star.pada}`;
-    attributes.starLord = star.ruler;
-    attributes.padaLord = star.padaRulers ? star.padaRulers[star.pada - 1] : "";
-    attributes.aspect = attributes.aspect.map((a: any) => (a + houseNumber - 1) % 12 === 0 ? 12 : (a + houseNumber - 1) % 12);
+    const star = getStarAndPada(parseFloat(attributes.location) as number);
+    attributes.star = `${t(star.name as TranslationKeys)} - ${t('pada')} ${star.pada}`;
+    attributes.starLord = t(star.ruler as TranslationKeys);
+    attributes.padaLord = star.padaRulers ? t(star.padaRulers[star.pada - 1] as TranslationKeys) : "";
+    attributes.aspect = attributes.aspect.map((a: number) => (a + houseNumber - 1) % 12 === 0 ? 12 : (a + houseNumber - 1) % 12);
+    const starDetails = starAttributes[star.name as keyof typeof starAttributes];
+    if (starDetails) {
+      attributes.deity = t(starDetails.deity as TranslationKeys);
+      attributes.symbol = t(starDetails.symbol as TranslationKeys);
+      attributes.guna = t(starDetails.guna as TranslationKeys);
+      attributes.animal = t(starDetails.animal as TranslationKeys);
+      attributes.gender = t(starDetails.gender as TranslationKeys);
+      attributes.element = t(starDetails.element as TranslationKeys);
+    }
     setSelectedPlanetAttributes(attributes);
   };
 
@@ -127,7 +164,7 @@ export default function Home() {
 
     if (activeId === 'lagna') {
       if (over && over.id.toString().startsWith('house-')) {
-        const [_, house, part] = over.id.toString().split('-');
+        const [, house] = over.id.toString().split('-');
         setLagnaHouse(parseInt(house, 10) + 1);
       } else {
         setLagnaHouse(null);
@@ -146,8 +183,8 @@ export default function Home() {
 
       // If dropped on a valid droppable, place it there
       if (over && over.id.toString().startsWith('house-')) {
-        const [_1, house, _2, part] = over.id.toString().split('-');
-        const houseIndex = parseInt(house, 10) + 1;
+        const [, house, , part] = over.id.toString().split('-');
+        const houseIndex = (parseInt(house, 10) % 12) + 1;
         const partIndex = (activeId === 'lagna' ? 1 : (parseInt(part, 10) - 1));
 
         if (!newContents[houseIndex]) {
@@ -156,10 +193,10 @@ export default function Home() {
         // Place planet in the new part, only if the part is empty
         if (newContents[houseIndex][partIndex] === null) {
           const plnt = initialPlanets.find(p => p.id === activeId);
-          newContents[houseIndex][partIndex] = { 
-            id: activeId, 
-            retrograde: !!retrogradeState[activeId], 
-            abbr: plnt ? plnt.abbr : activeId, 
+          newContents[houseIndex][partIndex] = {
+            id: activeId,
+            retrograde: !!retrogradeState[activeId],
+            abbr: plnt ? plnt.abbr : activeId,
             name: plnt ? plnt.name : activeId,
             location,
           };
@@ -191,7 +228,6 @@ export default function Home() {
         sign={{ ...sign, abbr: t(sign.abbr as TranslationKeys) }}
         planets={planets}
         toggleRetrograde={toggleRetrograde}
-        t={t}
         onRasiClick={handleRasiClick}
         onHouseClick={handleHouseClick}
         onPlanetClick={handlePlanetClick}
@@ -263,39 +299,39 @@ export default function Home() {
                   <div>Lat: 17:28N Log: 78:20E</div>
                 </div>
               </div>
-              <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 px-4 bg-gray-700 p-2" style={{gridTemplateColumns: '150px 1fr', maxWidth: '30%', minWidth: '30%'}}>
+              <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 px-4 bg-gray-700 p-2 overflow-y-auto" style={{ gridTemplateColumns: '150px 1fr', maxWidth: '30%', minWidth: '30%', height: '380px' }}>
                 {selectedPlanetId ? (
                   <>
-                    <div>Planet</div><div>{selectedPlanetId}</div>
-                    {Object.entries(selectedPlanetAttributes).map(([key, value]) => (
+                    <div>{t('planet')}</div><div>{t(selectedPlanetId as TranslationKeys)}</div>
+                    {selectedPlanetAttributes && Object.entries(selectedPlanetAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{key.charAt(0).toUpperCase() + key.slice(1)}</div>
-                        <div>{Array.isArray(value) ? value.join(', ') as string : value as string}</div>
+                        <div>{t(key as TranslationKeys)}</div>
+                        <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKeys)).join(', ') : t(value as TranslationKeys)}</div>
                       </Fragment>
                     ))}
                   </>
                 ) : selectedHouseNumber ? (
                   <>
-                    <div>House Number</div><div>{selectedHouseNumber}</div>
-                    {Object.entries(selectedHouseAttributes).map(([key, value]) => (
+                    <div>{t('houseNumber')}</div><div>{selectedHouseNumber}</div>
+                    {selectedHouseAttributes && Object.entries(selectedHouseAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{key.charAt(0).toUpperCase() + key.slice(1)}</div>
-                        <div>{Array.isArray(value) ? value.join(', ') as string : value as string}</div>
+                        <div>{t(key as TranslationKeys)}</div>
+                        <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKeys)).join(', ') : t(value as TranslationKeys)}</div>
                       </Fragment>
                     ))}
                   </>
                 ) : selectedRasi ? (
                   <>
-                    <div>Name</div><div>{selectedRasi}</div>
-                    {Object.entries(selectedRasiAttributes).map(([key, value]) => (
+                    <div>{t('name')}</div><div>{t(selectedRasi as TranslationKeys)}</div>
+                    {selectedRasiAttributes && Object.entries(selectedRasiAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{key.charAt(0).toUpperCase() + key.slice(1)}</div>
-                        <div>{Array.isArray(value) ? value.join(', ') as string : value as string}</div>
+                        <div>{t(key as TranslationKeys)}</div>
+                        <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKeys)).join(', ') : t(value as TranslationKeys)}</div>
                       </Fragment>
                     ))}
                   </>
                 ) : (
-                  <p className='col-span-2 text-xs'>Click on a Rasi, House, or Planet to see details.</p>
+                  <p className='col-span-2 text-xs'>{t('Click on a Rasi, House, or Planet to see details.')}</p>
                 )}
               </div>
             </div>

@@ -1,4 +1,12 @@
-export const planetAttributes = {
+export interface PlanetAttributes {
+  keywords: string[];
+  gender: string;
+  element: string | string[];
+  rulerOf: string | string[];
+  aspect: number[];
+}
+
+export const planetAttributes: { [key: string]: PlanetAttributes } = {
   "lagna": {
     "keywords": ["Self", "Identity", "Physical Body"],
     "gender": "",
@@ -24,35 +32,35 @@ export const planetAttributes = {
     "keywords": ["Action", "Energy", "Aggression"],
     "gender": "Male",
     "element": "Fire",
-    "rulerOf": "Aries, Scorpio",
+    "rulerOf": ["Aries", "Scorpio"],
     "aspect": [4, 7, 8],
   },
   "mercury": {
     "keywords": ["Communication", "Intellect", "Logic"],
     "gender": "Neutral",
-    "element": "Earth, Air",
-    "rulerOf": "Gemini, Virgo",
+    "element": ["Earth", "Air"],
+    "rulerOf": ["Gemini", "Virgo"],
     "aspect": [7],
   },
   "jupiter": {
     "keywords": ["Expansion", "Wisdom", "Fortune"],
     "gender": "Male",
     "element": "Ether",
-    "rulerOf": "Sagittarius, Pisces",
+    "rulerOf": ["Sagittarius", "Pisces"],
     "aspect": [5, 7, 9],
   },
   "venus": {
     "keywords": ["Love", "Beauty", "Comfort"],
     "gender": "Female",
-    "element": "Water, Earth",
-    "rulerOf": "Taurus, Libra",
+    "element": ["Water", "Earth"],
+    "rulerOf": ["Taurus", "Libra"],
     "aspect": [7],
   },
   "saturn": {
     "keywords": ["Discipline", "Structure", "Karma"],
     "gender": "Neutral",
     "element": "Air",
-    "rulerOf": "Capricorn, Aquarius",
+    "rulerOf": ["Capricorn", "Aquarius"],
     "aspect": [3, 7, 10],
   },
   "rahu": {

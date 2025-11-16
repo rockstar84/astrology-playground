@@ -1,4 +1,9 @@
-export const houseAttributes = {
+export interface HouseAttributes {
+  areas: string[];
+  rulingPlanet: string;
+}
+
+export const houseAttributes: { [key: string]: HouseAttributes } = {
   "house1": {
     "areas": ["Self", "Personality", "Physical Body"],
     "rulingPlanet": "Mars",

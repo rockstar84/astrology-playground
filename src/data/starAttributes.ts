@@ -1,4 +1,15 @@
-export const starAttributes = {
+export interface StarAttributes {
+  ruler: string;
+  padaRulers: string[];
+  deity: string;
+  symbol: string;
+  gender: string;
+  guna: string;
+  animal: string;
+  element: string;
+}
+
+export const starAttributes: { [key: string]: StarAttributes } = {
   "ashwini": {
     "ruler": "Ketu",
     "padaRulers": ["Mars", "Venus", "Mercury", "Moon"],

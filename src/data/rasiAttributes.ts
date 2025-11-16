@@ -1,8 +1,19 @@
-export const rasiAttributes = {
+export interface RasiAttributes {
+  gender: string;
+  modality: string;
+  element: string;
+  parity: string;
+  fertility: string | null;
+  ascension: string;
+  areas: string[];
+  bodyParts: string[];
+}
+
+export const rasiAttributes: { [key: string]: RasiAttributes } = {
   "aries": {
     "gender": "Male",
     "modality": "Movable",
-    "element": "Fiery",
+    "element": "Fire",
     "parity": "Odd",
     "fertility": "Barren",
     "ascension": "Short ascension",
@@ -18,7 +29,7 @@ export const rasiAttributes = {
   "taurus": {
     "gender": "Female",
     "modality": "Fixed",
-    "element": "Earthy",
+    "element": "Earth",
     "parity": "Even",
     "fertility": "Semi Fruitful",
     "ascension": "Short ascension",
@@ -33,7 +44,7 @@ export const rasiAttributes = {
   "gemini": {
     "gender": "Male",
     "modality": "Dual",
-    "element": "Airy",
+    "element": "Air",
     "parity": "Odd",
     "fertility": "Barren",
     "ascension": "Short ascension",
@@ -50,7 +61,7 @@ export const rasiAttributes = {
   "cancer": {
     "gender": "Female",
     "modality": "Movable",
-    "element": "Watery",
+    "element": "Water",
     "parity": "Even",
     "fertility": "Fruitful",
     "ascension": "Long ascension",
@@ -64,7 +75,7 @@ export const rasiAttributes = {
   "leo": {
     "gender": "Male",
     "modality": "Fixed",
-    "element": "Fiery",
+    "element": "Fire",
     "parity": "Odd",
     "fertility": "Barren",
     "ascension": "Long ascension",
@@ -79,7 +90,7 @@ export const rasiAttributes = {
   "virgo": {
     "gender": "Female",
     "modality": "Dual",
-    "element": "Earthy",
+    "element": "Earth",
     "parity": "Even",
     "fertility": "Barren",
     "ascension": "Long ascension",
@@ -94,7 +105,7 @@ export const rasiAttributes = {
   "libra": {
     "gender": "Male",
     "modality": "Movable",
-    "element": "Airy",
+    "element": "Air",
     "parity": "Odd",
     "fertility": "Semi Fruitful",
     "ascension": "Long ascension",
@@ -109,7 +120,7 @@ export const rasiAttributes = {
   "scorpio": {
     "gender": "Female",
     "modality": "Fixed",
-    "element": "Watery",
+    "element": "Water",
     "parity": "Even",
     "fertility": "Fruitful",
     "ascension": "Long ascension",
@@ -120,10 +131,10 @@ export const rasiAttributes = {
       "Excretory Organs"
     ]
   },
-  "saggitarius": {
+  "sagittarius": {
     "gender": "Male",
     "modality": "Dual",
-    "element": "Fiery",
+    "element": "Fire",
     "parity": "Odd",
     "fertility": "Semi Fruitful",
     "ascension": "Long ascension",
@@ -135,10 +146,10 @@ export const rasiAttributes = {
       "Liver"
     ]
   },
-  "capricon": {
+  "capricorn": {
     "gender": "Female",
     "modality": "Movable",
-    "element": "Earthy",
+    "element": "Earth",
     "parity": "Even",
     "fertility": "Semi Fruitful",
     "ascension": "Short ascension",
@@ -147,12 +158,12 @@ export const rasiAttributes = {
       "Knee"
     ]
   },
-  "Aquarius": {
+  "aquarius": {
     "gender": "Male",
     "modality": "Fixed",
-    "element": "Airy",
+    "element": "Air",
     "parity": "Odd",
-    "fertility": null,
+    "fertility": "Barren",
     "ascension": "Short ascension",
     "areas": [
       "Porter House"
@@ -164,7 +175,7 @@ export const rasiAttributes = {
   "pisces": {
     "gender": "Female",
     "modality": "Dual",
-    "element": "Watery",
+    "element": "Water",
     "parity": "Even",
     "fertility": "Fruitful",
     "ascension": "Short ascension",
@@ -176,5 +187,3 @@ export const rasiAttributes = {
     ]
   }
 }
-
-
