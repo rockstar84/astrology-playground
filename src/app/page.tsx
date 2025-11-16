@@ -145,7 +145,6 @@ export default function Home() {
 
   const toggleRetrograde = (planetId: string) => {
     setRetrogradeState(prevState => {
-      console.log("Toggling retrograde for", planetId, "from", prevState[planetId]);
       return ({
         ...prevState,
         [planetId]: !prevState[planetId],
@@ -155,7 +154,6 @@ export default function Home() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    console.log(event)
     const activeId = active.id.toString();
     const location = (active.data as any)?.current.location || 0.0;
     if (event.delta.x === 0 && event.delta.y === 0) {
@@ -200,7 +198,44 @@ export default function Home() {
             name: plnt ? plnt.name : activeId,
             location,
           };
-          console.log(newContents);
+          const isRahu = activeId === 'rahu';
+          const isKetu = activeId === 'ketu';
+
+          if (isRahu || isKetu) {
+            const otherPlanetId = isRahu ? 'ketu' : 'rahu';
+            const seventhHouse = (houseIndex + 6) > 12 ? (houseIndex + 6) - 12 : houseIndex + 6;
+
+            // Remove other planet from its previous position
+            for (const houseKey in newContents) {
+              newContents[houseKey] = newContents[houseKey].map(p => (p?.id === otherPlanetId ? null : p));
+            }
+
+            if (!newContents[seventhHouse]) {
+              newContents[seventhHouse] = Array(9).fill(null);
+            }
+
+            // Place other planet in the 7th house from it
+            const otherPlnt = initialPlanets.find(p => p.id === otherPlanetId);
+            if (otherPlnt) {
+              let newPartIndex = partIndex;
+              if (newContents[seventhHouse][newPartIndex] !== null) {
+                // this partindex is full. find the next available part
+                for (let i = 3; i < 9; i++) {
+                  if (newContents[seventhHouse][i] === null) {
+                    newPartIndex = i;
+                    break;
+                  }
+                }
+              }
+              newContents[seventhHouse][newPartIndex] = {
+                id: otherPlanetId,
+                retrograde: !!retrogradeState[otherPlanetId],
+                abbr: otherPlnt.abbr,
+                name: otherPlnt.name,
+                location,
+              };
+            }
+          }
         }
       }
 
