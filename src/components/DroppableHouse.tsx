@@ -3,6 +3,7 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { DraggablePlanet } from './DraggablePlanet';
+import type { Planet } from '@/app/page';
 
 interface DroppablePartProps {
   id: string;
@@ -14,7 +15,6 @@ function DroppablePart({ id, children, isDroppable }: DroppablePartProps) {
   const { isOver, setNodeRef } = useDroppable({ id, disabled: !isDroppable });
   const style = {
     backgroundColor: isOver && isDroppable ? 'rgba(74, 222, 128, 0.2)' : 'transparent',
-    //border: '1px solid rgba(255, 255, 255, 0.1)',
     minHeight: '30px',
   };
 
@@ -28,39 +28,35 @@ function DroppablePart({ id, children, isDroppable }: DroppablePartProps) {
 interface DroppableHouseProps {
   houseNumber: number | null;
   sign: { id: string, name: string; abbr: string, sno: number };
-  planets: ({ id: string, name: string, abbr: string, retrograde: boolean } | null)[];
-  isLagna: boolean;
+  planets: ({ id: string, name: string, abbr: string, retrograde: boolean, location: number } | null)[];
   toggleRetrograde: (planetId: string) => void;
   t: (key: any) => string;
   onRasiClick: (rasiName: string) => void;
+  onHouseClick: (houseNumber: number) => void;
+  onPlanetClick: (planet: Planet, rasiName: string, houseNumber: number) => void;
 }
 
-export function DroppableHouse({ houseNumber, sign, planets, isLagna, toggleRetrograde, t, onRasiClick }: DroppableHouseProps) {
-const houseId = `house-${sign.sno}`;
+export function DroppableHouse({ houseNumber, sign, planets, toggleRetrograde, t, onRasiClick, onHouseClick, onPlanetClick }: DroppableHouseProps) {
+  const houseId = `house-${sign.sno}`;
   const parts = Array.from({ length: 9 }, (_, i) => i + 1);
   const planetParts = [...planets]; // Copy of planets to iterate over
 
   return (
     <div className="grid grid-cols-3 grid-rows-3 gap-0.5 bg-gray-600 border border-gray-500 rounded-sm">
-      {parts.map(partNumber => {
-        const partId = `${houseId}-part-${partNumber}`;
+      {parts.map(cell => {
+        const partId = `${houseId}-part-${cell}`;
         let content = null;
 
-        if (partNumber === 1) {
+        if (cell === 1) {
           content = <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{sign.abbr}</span>;
-        } else if (partNumber === 2 && isLagna) {
-          content = <span className="text-red-400">{t('La')}</span>;
-        } else if (partNumber === 3) {
-          content = <span className="text-xs text-gray-400">{houseNumber !== null ? `${houseNumber}` : ''}</span>;
+        } else if (cell === 3) {
+          content = <span className="text-xs text-gray-400 cursor-pointer" onClick={() => houseNumber !== null && onHouseClick(houseNumber)}>{houseNumber !== null ? `${houseNumber}` : ''}</span>;
         } else {
-          const planet = planetParts[partNumber-1];
+          const planet = planetParts[cell - 1];
           if (planet) {
-            content = (
-              <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde}></DraggablePlanet>
-            );
+            content = <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde} onPlanetClick={pid => onPlanetClick(planet, sign.id, houseNumber || 0)}></DraggablePlanet>;
           }
         }
-
         return (
           <DroppablePart key={partId} id={partId} isDroppable={content === null}>
             {content}

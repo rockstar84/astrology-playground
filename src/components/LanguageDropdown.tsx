@@ -1,17 +1,18 @@
 "use client";
 
 import React, { useState } from 'react';
+import type { Language } from '../translations';
 
 interface LanguageDropdownProps {
-  languages: string[];
-  selectedLanguage: string;
-  setSelectedLanguage: (language: string) => void;
+  languages: Language[];
+  selectedLanguage: Language;
+  setSelectedLanguage: (language: Language) => void;
 }
 
 export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ languages, selectedLanguage, setSelectedLanguage }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleSelect = (language: string) => {
+  const handleSelect = (language: Language) => {
     setSelectedLanguage(language);
     setIsOpen(false);
   };
@@ -21,7 +22,7 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ languages, s
       <div>
         <button
           type="button"
-          className="inline-flex justify-center w-full rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="inline-flex justify-center w-full rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-800 text-sm font-medium text-white-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           onClick={() => setIsOpen(!isOpen)}
         >
           {selectedLanguage}
@@ -31,13 +32,13 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ languages, s
         </button>
       </div>
       {isOpen && (
-        <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+        <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-gray-800 ring-1 ring-black ring-opacity-5">
           <div className="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
             {languages.map(lang => (
               <a
                 key={lang}
                 href="#"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                className="block px-4 py-2 text-sm text-white-700 hover:bg-gray-600"
                 onClick={(e) => {
                   e.preventDefault();
                   handleSelect(lang);
