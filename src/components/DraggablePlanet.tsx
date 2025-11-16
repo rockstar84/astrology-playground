@@ -14,12 +14,13 @@ interface DraggablePlanetProps {
 
 export function DraggablePlanet({ planet, toggleRetrograde, retrogradeState, onPlanetClick, styling = true }: DraggablePlanetProps) {
   const [location, setLocation] = useState(0.0);
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: planet.id,
     data: { planetId: planet.id, location },
   });
   const style = {
     transform: CSS.Translate.toString(transform),
+    opacity: isDragging ? 0.5 : 1,
   };
 
   return (<div className={"" + (styling ? "bg-gray-700 rounded w-100 flex justify-between" : "")}>
