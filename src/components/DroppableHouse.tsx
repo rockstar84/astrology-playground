@@ -4,6 +4,7 @@ import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { DraggablePlanet } from './DraggablePlanet';
 import type { Planet } from '@/app/page';
+import { t, TranslationKey } from '@/translations';
 
 interface DroppablePartProps {
   id: string;
@@ -26,6 +27,7 @@ function DroppablePart({ id, children, isDroppable }: DroppablePartProps) {
 }
 
 interface DroppableHouseProps {
+  chartId: string;
   houseNumber: number | null;
   sign: { id: string, name: string; abbr: string, sno: number };
   planets: ({ id: string, name: string, abbr: string, retrograde: boolean, location: number } | null)[];
@@ -35,7 +37,7 @@ interface DroppableHouseProps {
   onPlanetClick: (planet: Planet, rasiName: string, houseNumber: number) => void;
 }
 
-export function DroppableHouse({ houseNumber, sign, planets, toggleRetrograde, onRasiClick, onHouseClick, onPlanetClick }: DroppableHouseProps) {
+export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetrograde, onRasiClick, onHouseClick, onPlanetClick }: DroppableHouseProps) {
   const houseId = `house-${sign.sno}`;
   const parts = Array.from({ length: 9 }, (_, i) => i + 1);
   const planetParts = [...planets]; // Copy of planets to iterate over
@@ -43,11 +45,11 @@ export function DroppableHouse({ houseNumber, sign, planets, toggleRetrograde, o
   return (
     <div className="grid grid-cols-3 grid-rows-3 gap-0.5 bg-gray-600 border border-gray-500 rounded-sm">
       {parts.map(cell => {
-        const partId = `${houseId}-part-${cell}`;
+        const partId = `${houseId}-part-${cell}-${chartId}`;
         let content = null;
 
         if (cell === 1) {
-          content = <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{sign.abbr}</span>;
+          content = <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{t(sign.abbr as TranslationKey)}</span>;
         } else if (cell === 3) {
           content = <span className="text-xs text-gray-400 cursor-pointer" onClick={() => houseNumber !== null && onHouseClick(houseNumber)}>{houseNumber !== null ? `${houseNumber}` : ''}</span>;
         } else {

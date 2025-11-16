@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import type { Language } from '../translations';
+import { setLanguage, type Language } from '../translations';
 
 interface LanguageDropdownProps {
   languages: Language[];
@@ -13,6 +13,7 @@ export const LanguageDropdown: React.FC<LanguageDropdownProps> = ({ languages, s
   const [isOpen, setIsOpen] = useState(false);
 
   const handleSelect = (language: Language) => {
+    setLanguage(language);
     setSelectedLanguage(language);
     setIsOpen(false);
   };

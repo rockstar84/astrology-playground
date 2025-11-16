@@ -1,4 +1,4 @@
-export interface PlanetAttributes {
+export interface PlanetAttributesBase {
   keywords: string[];
   gender: string;
   element: string | string[];
@@ -6,7 +6,22 @@ export interface PlanetAttributes {
   aspect: number[];
 }
 
-export const planetAttributes: { [key: string]: PlanetAttributes } = {
+export interface PlanetAttributes extends PlanetAttributesBase {
+  retrograde?: string;
+  sign?: string;
+  house?: string;
+  location?: string;
+  relativeLocation?: string;
+  star?: string;
+  starLord?: string;
+  padaLord?: string;
+  deity?: string;
+  symbol?: string;
+  guna?: string;
+  animal?: string;
+}
+
+export const planetAttributes: { [key: string]: PlanetAttributesBase } = {
   "lagna": {
     "keywords": ["Self", "Identity", "Physical Body"],
     "gender": "",

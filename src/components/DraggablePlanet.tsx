@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
+import { t, TranslationKey } from '@/translations';
 
 interface DraggablePlanetProps {
   planet: { id: string; name: string; abbr: string; canRetrograde?: boolean, location: number };
@@ -35,7 +36,7 @@ export function DraggablePlanet({ planet, toggleRetrograde, retrogradeState, onP
       >
         {styling ? planet.name : (
           <span className="text-xs" onMouseDown={() => onPlanetClick && onPlanetClick(planet.id)}>
-            {planet.abbr}{(retrogradeState ? <sup className='bg-red-400'>Re</sup> : "")}
+            {t(planet.abbr as TranslationKey)}{(retrogradeState ? <sup className='bg-red-400'>Re</sup> : "")}
           </span>
         )}
       </div>

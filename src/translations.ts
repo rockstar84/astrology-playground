@@ -1,7 +1,4 @@
-export type TranslationKeys = keyof (typeof translations)['తెలుగు'];
-export type Language = keyof (typeof translations);
-
-export const translations = {
+export const TRANSLATIONS = {
   "తెలుగు": {
     "Astrology Playground": "జ్యోతిష్య ఆటస్థలం",
     "Planets": "గ్రహాలు",
@@ -432,7 +429,7 @@ export const translations = {
     "Knee": "Knee",
     "Shin": "Shin",
     "Feet": "Feet",
-    
+
     "Personality": "Personality",
     "Physical Body": "Physical Body",
     "Possessions": "Possessions",
@@ -912,5 +909,38 @@ export const translations = {
     "Monkey": "बंदर",
     "Mongoose": "नेवला",
     "Lion": "शेर"
+  }
+};
+
+export type TranslationKey = keyof (typeof TRANSLATIONS)['తెలుగు'];
+export type Language = keyof (typeof TRANSLATIONS);
+
+let selectedLanguage: Language = 'తెలుగు';
+
+export const setLanguage = (language: Language) => {
+  console.log('Setting language to:', language);
+  if (TRANSLATIONS[language]) {
+    selectedLanguage = language;
+  }
+};
+
+export const getLanguage = (): Language => {
+  return selectedLanguage;
+};
+
+export const t = (key: TranslationKey): string => {
+  // console.log('Translating key:', key, 'to language:', selectedLanguage);
+  if (key === null || key === undefined) {
+    return 'null key value';
+  }
+  if (typeof key !== 'string') {
+    return key;
+  }
+  if (typeof TRANSLATIONS[selectedLanguage][key] === 'string') {
+    return TRANSLATIONS[selectedLanguage][key] || key;
+  } else {
+    // find key with case insensitive match
+    const foundKey = Object.keys(TRANSLATIONS[selectedLanguage]).find(k => k.toLowerCase() === key.toLowerCase());
+    return foundKey ? (TRANSLATIONS[selectedLanguage][foundKey as TranslationKey] || key) : key;
   }
 };
