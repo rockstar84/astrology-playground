@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { t, TranslationKey } from '@/translations';
@@ -15,8 +15,9 @@ interface DraggablePlanetProps {
 
 export function DraggablePlanet({ planet, toggleRetrograde, retrogradeState, onPlanetClick, styling = true }: DraggablePlanetProps) {
   const [location, setLocation] = useState(0.0);
+  const id = useId();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: planet.id,
+    id: id,
     data: { planetId: planet.id, location },
   });
   const style = {

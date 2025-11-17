@@ -929,7 +929,6 @@ export const getLanguage = (): Language => {
 };
 
 export const t = (key: TranslationKey): string => {
-  // console.log('Translating key:', key, 'to language:', selectedLanguage);
   if (key === null || key === undefined) {
     return 'null key value';
   }

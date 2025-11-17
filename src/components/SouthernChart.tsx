@@ -4,6 +4,7 @@ import { Planet } from '../app/page';
 import { ASTRO_SIGNS, HOUSE_GRID } from '@/constants';
 
 interface SouthernChartProps {
+  id: string;
   lagnaHouse: number | null;
   houseContents: { [key: number]: (Planet | null)[] };
   toggleRetrograde: (planetId: string) => void;
@@ -13,6 +14,7 @@ interface SouthernChartProps {
 }
 
 const SouthernChart: React.FC<SouthernChartProps> = ({
+  id,
   lagnaHouse,
   houseContents,
   toggleRetrograde,
@@ -21,7 +23,6 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
   handlePlanetClick,
 }) => {
 
-  const id = useId();
   const getHouseNumber = (gridPosition: number) => {
     return (lagnaHouse === null) ? lagnaHouse : ((gridPosition - lagnaHouse + 12) % 12) + 1;
   };
