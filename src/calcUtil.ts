@@ -1,17 +1,11 @@
 import { starAttributes } from './data/starAttributes';
+import { ASTRO_SIGNS } from './constants';
 
-// Define the 27 Stars
-// const stars = [
-//     "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashirsha", "Ardra", 
-//     "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", 
-//     "Hasta", "Chitra", "Swati", "Vishakha", "Anurada", "Jyeshtha", 
-//     "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishtha", "Shatabhisha", 
-//     "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
-// ];
 const stars = Object.keys(starAttributes);
 
-const STAR_SPAN_DEGREES = 13.333333333; // 13° 20'
-const PADA_SPAN_DEGREES = 3.333333333;     // 3° 20'
+const SIGN_SPAN = 30; 
+const STAR_SPAN = 13.333333333; // 13° 20'
+const PADA_SPAN = 3.333333333;  // 3° 20'
 
 /**
  * Calculates the Star and Pada (quarter) for a given celestial longitude.
@@ -29,18 +23,36 @@ export function getStarAndPada(longitude: number) {
 
     // Calculate the index of the Star (0 to 26)
     // The floor function gives the full number of stars completed
-    const starIndex = Math.floor(totalDegrees / STAR_SPAN_DEGREES);
+    const starIndex = Math.floor(totalDegrees / STAR_SPAN);
 
     // Calculate the degree within the current Star
-    const degreesWithinStar = totalDegrees % STAR_SPAN_DEGREES;
+    const degreesWithinStar = totalDegrees % STAR_SPAN;
 
     // Calculate the Pada number (1 to 4)
     // The floor function gives the number of full padas completed (0, 1, 2, or 3), so add 1 to get 1-based index
-    const pada = Math.floor(degreesWithinStar / PADA_SPAN_DEGREES) + 1;
+    const pada = Math.floor(degreesWithinStar / PADA_SPAN) + 1;
 
     // Get the Star name
     // Use the index, but ensure it doesn't exceed the array bounds if longitude is exactly 360
     const star = stars[starIndex % stars.length];
 
     return { name: star, pada: pada, ...starAttributes[star as keyof typeof starAttributes] };
+}
+
+/**
+ * Calculates the astrological sign (Rasi) and the relative degree within that sign
+ * for a given total celestial longitude.
+ *
+ * @param {number} totalDegrees The total celestial longitude in degrees (0 to 360).
+ * @returns {{signId: string, relativeLocation: number}} An object containing the sign ID and the relative degree within the sign.
+ */
+export function getSignRelativeLocation(totalDegrees: number) {
+    const signIndex = Math.floor(totalDegrees / SIGN_SPAN);
+    const relativeLocation = totalDegrees % SIGN_SPAN;
+    return { sign: ASTRO_SIGNS[signIndex], relativeLocation };
+}
+
+// normalize degrees to 0-360
+export function normalizeDegrees(degrees: number) {
+    return (degrees % 360 + 360) % 360;
 }

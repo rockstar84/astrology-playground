@@ -34,7 +34,7 @@ interface DroppableHouseProps {
   toggleRetrograde: (planetId: string) => void;
   onRasiClick: (rasiName: string) => void;
   onHouseClick: (houseNumber: number) => void;
-  onPlanetClick: (planet: Planet, rasiName: string, houseNumber: number) => void;
+  onPlanetClick: (planet: Planet, rasiName: string, houseNumber: number, chartId: string) => void;
 }
 
 export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetrograde, onRasiClick, onHouseClick, onPlanetClick }: DroppableHouseProps) {
@@ -55,7 +55,7 @@ export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetr
         } else {
           const planet = planetParts[cell - 1];
           if (planet) {
-            content = <DraggablePlanet planet={planet} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde} onPlanetClick={() => onPlanetClick(planet, sign.id, houseNumber || 0)}></DraggablePlanet>;
+            content = <DraggablePlanet planet={planet} chartId={chartId} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde} onPlanetClick={() => onPlanetClick(planet, sign.id, houseNumber || 0, chartId)}></DraggablePlanet>;
           }
         }
         return (

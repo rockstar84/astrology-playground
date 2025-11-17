@@ -7,18 +7,19 @@ import { t, TranslationKey } from '@/translations';
 
 interface DraggablePlanetProps {
   planet: { id: string; name: string; abbr: string; canRetrograde?: boolean, location: number };
+  chartId: string;
   retrogradeState: boolean;
   toggleRetrograde: (planetId: string) => void;
   styling?: boolean;
   onPlanetClick?: (planetId: string) => void;
 }
 
-export function DraggablePlanet({ planet, toggleRetrograde, retrogradeState, onPlanetClick, styling = true }: DraggablePlanetProps) {
+export function DraggablePlanet({ planet, chartId, toggleRetrograde, retrogradeState, onPlanetClick, styling = true }: DraggablePlanetProps) {
   const [location, setLocation] = useState(0.0);
   const id = useId();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: id,
-    data: { planetId: planet.id, location },
+    data: { planetId: planet.id, location, chartId },
   });
   const style = {
     transform: CSS.Translate.toString(transform),

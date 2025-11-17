@@ -10,7 +10,7 @@ interface SouthernChartProps {
   toggleRetrograde: (planetId: string) => void;
   handleRasiClick: (id: string) => void;
   handleHouseClick: (houseNumber: number) => void;
-  handlePlanetClick: (planet: Planet, signId: string, houseNumber: number) => void;
+  handlePlanetClick: (planet: Planet, signId: string, houseNumber: number, chartId: string) => void;
 }
 
 const SouthernChart: React.FC<SouthernChartProps> = ({
