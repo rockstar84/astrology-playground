@@ -1,3 +1,18 @@
+export const SIGNS = [
+    { id: 'aries', name: 'Aries', abbr: 'Ar', sno: 1 },
+    { id: 'taurus', name: 'Taurus', abbr: 'Ta', sno: 2 },
+    { id: 'gemini', name: 'Gemini', abbr: 'Ge', sno: 3 },
+    { id: 'cancer', name: 'Cancer', abbr: 'Ca', sno: 4 },
+    { id: 'leo', name: 'Leo', abbr: 'Le', sno: 5 },
+    { id: 'virgo', name: 'Virgo', abbr: 'Vi', sno: 6 },
+    { id: 'libra', name: 'Libra', abbr: 'Li', sno: 7 },
+    { id: 'scorpio', name: 'Scorpio', abbr: 'Sc', sno: 8 },
+    { id: 'sagittarius', name: 'Sagittarius', abbr: 'Sg', sno: 9 },
+    { id: 'capricorn', name: 'Capricorn', abbr: 'Cp', sno: 10 },
+    { id: 'aquarius', name: 'Aquarius', abbr: 'Aq', sno: 11 },
+    { id: 'pisces', name: 'Pisces', abbr: 'Pi', sno: 12 },
+];
+
 export interface RasiAttributes {
   gender: string;
   modality: string;

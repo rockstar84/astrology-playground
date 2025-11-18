@@ -1,3 +1,18 @@
+import type { PlanetId } from "@/types";
+
+export const PLANETS = [
+    { id: 'lagna', name: 'Lagna', abbr: 'La' },
+    { id: 'sun', name: 'Sun', abbr: 'Su' },
+    { id: 'moon', name: 'Moon', abbr: 'Mo' },
+    { id: 'mars', name: 'Mars', abbr: 'Ma', canRetrograde: true },
+    { id: 'mercury', name: 'Mercury', abbr: 'Me', canRetrograde: true },
+    { id: 'jupiter', name: 'Jupiter', abbr: 'Ju', canRetrograde: true },
+    { id: 'venus', name: 'Venus', abbr: 'Ve', canRetrograde: true },
+    { id: 'saturn', name: 'Saturn', abbr: 'Sa', canRetrograde: true },
+    { id: 'rahu', name: 'Rahu', abbr: 'Ra' },
+    { id: 'ketu', name: 'Ketu', abbr: 'Ke' },
+];
+
 export interface PlanetAttributesBase {
   keywords: string[];
   gender: string;
@@ -9,10 +24,11 @@ export interface PlanetAttributesBase {
 export interface PlanetAttributes extends PlanetAttributesBase {
   retrograde?: string;
   sign?: string;
-  house?: string;
-  location?: string;
-  relativeLocation?: string;
+  house?: number;
+  location: number;
+  relativeLocation: number;
   star?: string;
+  pada?: number;
   starLord?: string;
   padaLord?: string;
   deity?: string;
@@ -20,6 +36,8 @@ export interface PlanetAttributes extends PlanetAttributesBase {
   guna?: string;
   animal?: string;
 }
+
+export type PlanetAttributesKey = PlanetId | keyof typeof planetAttributes;
 
 export const planetAttributes: { [key: string]: PlanetAttributesBase } = {
   "lagna": {

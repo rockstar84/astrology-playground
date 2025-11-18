@@ -3,8 +3,8 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { DraggablePlanet } from './DraggablePlanet';
-import type { Planet } from '@/app/page';
 import { t, TranslationKey } from '@/translations';
+import { Planet, PlanetId } from '@/types';
 
 interface DroppablePartProps {
   id: string;
@@ -30,7 +30,7 @@ interface DroppableHouseProps {
   chartId: string;
   houseNumber: number | null;
   sign: { id: string, name: string; abbr: string, sno: number };
-  planets: ({ id: string, name: string, abbr: string, retrograde: boolean, location: number } | null)[];
+  planets: ({ id: PlanetId, name: string, abbr: string, retrograde: boolean, location: number } | null)[];
   toggleRetrograde: (planetId: string) => void;
   onRasiClick: (rasiName: string) => void;
   onHouseClick: (houseNumber: number) => void;

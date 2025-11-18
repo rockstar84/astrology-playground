@@ -1,7 +1,14 @@
-import React, { useId } from 'react';
+import React from 'react';
 import { DroppableHouse } from './DroppableHouse';
-import { Planet } from '../app/page';
-import { ASTRO_SIGNS, HOUSE_GRID } from '@/constants';
+import { SIGNS } from '@/data/rasiAttributes';
+import { Planet } from '@/types';
+
+const HOUSE_GRID = [
+    { pos: 1, style: "col-start-1 row-start-1" }, { pos: 2, style: "col-start-2 row-start-1" }, { pos: 3, style: "col-start-3 row-start-1" }, { pos: 4, style: "col-start-4 row-start-1" },
+    { pos: 12, style: "col-start-1 row-start-2" }, { pos: 5, style: "col-start-4 row-start-2" },
+    { pos: 11, style: "col-start-1 row-start-3" }, { pos: 6, style: "col-start-4 row-start-3" },
+    { pos: 10, style: "col-start-1 row-start-4" }, { pos: 9, style: "col-start-2 row-start-4" }, { pos: 8, style: "col-start-3 row-start-4" }, { pos: 7, style: "col-start-4 row-start-4" },
+];
 
 interface SouthernChartProps {
   id: string;
@@ -29,7 +36,7 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
 
   const renderHouse = (gridPosition: number) => {
     const displayHouseNumber = getHouseNumber(gridPosition);
-    const sign = ASTRO_SIGNS[(gridPosition - 2 + 12) % 12];
+    const sign = SIGNS[(gridPosition - 2 + 12) % 12];
     const planets = houseContents[gridPosition] || [];
 
     return (

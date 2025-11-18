@@ -1,13 +1,9 @@
 "use client";
 
+import { PlanetNatalPosition } from '@/types';
 import { useState } from 'react';
-import { LoadScript } from "@react-google-maps/api";
-import LocationSearch from './LocationSearch';
 
-const G_KEY_1 = "AIzaSyBpOA2UZBjdKZSFaXhx7oSSd7focEkKiK8";
-
-const BirthDetailsForm = () => {
-  const [address, setAddress] = useState('');
+const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[]) => void }) => {
   const [formData, setFormData] = useState({
     name: '',
     gender: 'male',
@@ -15,9 +11,9 @@ const BirthDetailsForm = () => {
     time: '',
     daylightSaving: false,
     place: '',
-    latitude: null,
-    longitude: null,
-    timezoneOffset: null,
+    latitude: 0,
+    longitude: 0,
+    timezoneOffset: 0,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -36,20 +32,23 @@ const BirthDetailsForm = () => {
     }
   };
 
-  const updateLocation = (loc: {location: string, lat: number, lng: number, utc_offset_minutes: number}) => {
-    console.log("In updateLocation:", loc);
-    setFormData((prevData) => ({
-      ...prevData,
-      latitude: loc.lat,
-      longitude: loc.lng,
-      timezoneOffset: loc.utc_offset_minutes,
-      place: loc.location,
-    }));
-  };
-
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const plntDetails: PlanetNatalPosition[]  = [
+      { id: 'lagna', longitude: 107.161667, isRetro: false },
+      { id: 'sun', longitude: 232.108889, isRetro: false },
+      { id: 'moon', longitude: 42.900278, isRetro: false },
+      { id: 'mars', longitude: 292.915556, isRetro: false },
+      { id: 'mercury', longitude: 246.490833, isRetro: true },
+      { id: 'jupiter', longitude: 262.357222, isRetro: false },
+      { id: 'venus', longitude: 274.622778, isRetro: false },
+      { id: 'saturn', longitude: 208.553611, isRetro: false },
+      { id: 'rahu', longitude: 32.790556, isRetro: false },
+      { id: 'ketu', longitude: 212.790556, isRetro: false },
+    ];
+
     console.log(formData);
+    onDetailsSubmit(plntDetails);
   };
 
   return (
@@ -90,7 +89,7 @@ const BirthDetailsForm = () => {
               name="date"
               value={formData.date}
               onChange={handleChange}
-              style={{colorScheme: 'dark'}}
+              style={{ colorScheme: 'dark' }}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -103,7 +102,7 @@ const BirthDetailsForm = () => {
               value={formData.time}
               onChange={handleChange}
               step="1"
-              style={{colorScheme: 'dark'}}
+              style={{ colorScheme: 'dark' }}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -120,9 +119,9 @@ const BirthDetailsForm = () => {
           </div>
           <div className="flex flex-col col-span-4">
             <label htmlFor="place" className="text-sm font-medium text-gray-300 mb-1">Place of Birth</label>
-            <LoadScript googleMapsApiKey={G_KEY_1} libraries={['places']}>
+            {/* <LoadScript googleMapsApiKey={G_KEY_1} libraries={['places']}>
               <LocationSearch updateLocation={updateLocation} />
-            </LoadScript>
+            </LoadScript> */}
           </div>
           <div className="flex flex-col md:col-span-2">
             <label htmlFor="latitude" className="text-sm font-medium text-gray-300 mb-1">Latitude</label>

@@ -104,6 +104,9 @@ export const TRANSLATIONS = {
     "Military Places": "సైనిక ప్రదేశాలు",
     "Porter House": "కూలీల ఇల్లు",
     "Sea": "సముద్రం",
+    "Edit": "సవరించు",
+    "Birth Details": "జనన వివరాలు",
+    "Planet Positions": "గ్రహ స్థానాలు",
     "bodyParts": "శరీర భాగాలు",
     "Head": "తల",
     "Brain": "మెదడు",
@@ -407,6 +410,9 @@ export const TRANSLATIONS = {
     "Military Places": "Military Places",
     "Porter House": "Porter House",
     "Sea": "Sea",
+    "Edit": "Edit",
+    "Birth Details": "Birth Details",
+    "Planet Positions": "Planet Positions",
     "bodyParts": "Body Parts",
     "Head": "Head",
     "Brain": "Brain",
@@ -712,6 +718,9 @@ export const TRANSLATIONS = {
     "Military Places": "सैन्य स्थल",
     "Porter House": "कुली घर",
     "Sea": "समुद्र",
+    "Edit": "संपादित करें",
+    "Birth Details": "जन्म विवरण",
+    "Planet Positions": "ग्रह स्थिति",
     "bodyParts": "शरीर के अंग",
     "Head": "सिर",
     "Brain": "मस्तिष्क",
@@ -912,8 +921,9 @@ export const TRANSLATIONS = {
   }
 };
 
-export type TranslationKey = keyof (typeof TRANSLATIONS)['తెలుగు'];
+export type TranslationKey = keyof (typeof TRANSLATIONS)['తెలుగు'] | "Edit" | "Birth Details" | "Planet Positions";
 export type Language = keyof (typeof TRANSLATIONS);
+export const languages = Object.keys(TRANSLATIONS) as Language[];
 
 let selectedLanguage: Language = 'తెలుగు';
 
@@ -928,15 +938,15 @@ export const getLanguage = (): Language => {
   return selectedLanguage;
 };
 
-export const t = (key: TranslationKey): string => {
+export const t = (key: TranslationKey | string): string => {
   if (key === null || key === undefined) {
     return 'null key value';
   }
   if (typeof key !== 'string') {
     return key;
   }
-  if (typeof TRANSLATIONS[selectedLanguage][key] === 'string') {
-    return TRANSLATIONS[selectedLanguage][key] || key;
+  if (typeof TRANSLATIONS[selectedLanguage][key as TranslationKey] === 'string') {
+    return TRANSLATIONS[selectedLanguage][key as TranslationKey] || key;
   } else {
     // find key with case insensitive match
     const foundKey = Object.keys(TRANSLATIONS[selectedLanguage]).find(k => k.toLowerCase() === key.toLowerCase());

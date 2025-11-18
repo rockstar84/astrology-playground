@@ -3,21 +3,19 @@
 import { Fragment, useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
-import { t as t1, TRANSLATIONS } from '../translations';
+import { t as t1, languages } from '../translations';
 import type { TranslationKey, Language } from '../translations';
 import { LanguageDropdown } from '../components/LanguageDropdown';
 import BirthDetailsForm from '../components/BirthDetailsForm';
 import SouthernChart from '../components/SouthernChart';
-import { ASTRO_SIGNS, PLANETS } from '@/constants';
+import PlanetAttributesTable from '../components/PlanetAttributesTable';
 import { RasiAttributes, rasiAttributes } from '@/data/rasiAttributes';
 import { HouseAttributes, houseAttributes } from '@/data/houseAttributes';
-import { planetAttributes, PlanetAttributes } from '@/data/planetAttributes';
+import { planetAttributes, PlanetAttributes, PLANETS } from '@/data/planetAttributes';
 import { starAttributes } from '@/data/starAttributes';
-import { getSignRelativeLocation, getStarAndPada, normalizeDegrees } from '@/calcUtil';
-
-export type Planet = { id: string, name: string, abbr: string, retrograde: boolean, location: number };
-
-const languages = Object.keys(TRANSLATIONS) as Language[];
+import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/calcUtil';
+import { AmshaChartUtil } from '../AmshaChartUtil';
+import { Planet, BirthDetails, PlanetNatalPosition, PlanetId } from '../types';
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
@@ -29,19 +27,89 @@ export default function Home() {
   const [selectedRasiAttributes, setSelectedRasiAttributes] = useState<RasiAttributes | null>(null);
   const [selectedHouseNumber, setSelectedHouseNumber] = useState<number | null>(null);
   const [selectedHouseAttributes, setSelectedHouseAttributes] = useState<HouseAttributes | null>(null);
-  const [selectedPlanetId, setSelectedPlanetId] = useState<string | null>(null);
+  const [selectedPlanetId, setSelectedPlanetId] = useState<PlanetId | null>(null);
   const [selectedPlanetAttributes, setSelectedPlanetAttributes] = useState<PlanetAttributes | null>(null);
   const [editLocation, setEditLocation] = useState<boolean>(false);
   const [newPlanetLocation, setNewPlanetLocation] = useState<number>(0);
   const [showBirthDetailsForm, setShowBirthDetailsForm] = useState<boolean>(false);
   const [selectedChartId, setSelectedChartId] = useState<string | null>(null);
   const [selectedPlanetData, setSelectedPlanetData] = useState<Planet | null>(null);
+  const [calculatedPlanetAttributes, setCalculatedPlanetAttributes] = useState<{ [key: string]: PlanetAttributes } | null>(null);
+  const [showPlanetAttributes, setShowPlanetAttributes] = useState<boolean>(false);
 
   // This method is hack to trigger re-rendering with updated translations
   // Need to check if this works in production build as well
-  const t = (key: TranslationKey) => {
+  const t = (key: TranslationKey | string) => {
     if (key == "Astrology Playground") console.log("Rendering page in ", selectedLanguage);
     return t1(key);
+  };
+
+  const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[]) => {
+    // Calculate D1 (Rashi) chart attributes
+    const chartIdD1 = "CHRT001";
+    const calculatedAttributes = {} as { [key in PlanetId]: PlanetAttributes };
+    const lagna = natalPlanets.find(p => p.id === 'lagna') || natalPlanets[0];
+    const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.isRetro, -1, 1);
+    calculatedAttributes[lagna.id] = attributes;
+    const lagnaHseNo = attributes.house || 1;
+    setLagnaHouse(prev => ({ ...prev, [chartIdD1]: lagnaHseNo + 1 }));
+    for (const p of natalPlanets) {
+      if (p.id === 'lagna') continue;
+      calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.isRetro, -1, lagnaHseNo);
+    }
+    setCalculatedPlanetAttributes(calculatedAttributes);
+
+    // Update houseContents for CHRT001 (D1 Chart)
+    setHouseContents(prevContents => {
+      let newContents = { ...prevContents[chartIdD1] };
+
+      // Clear existing planets in CHRT001 to avoid duplicates
+      for (const houseKey in newContents) {
+        newContents[houseKey] = newContents[houseKey].map(planet => null);
+      }
+
+      for (const planetId in calculatedAttributes) {
+        const attrs = calculatedAttributes[planetId as PlanetId];
+        const house = (attrs.house || 1) + 1;
+        const cellIdx = planetId == 'lagna' ? 1 : 4; // Default cell index, can be refined later
+        newContents = getNewHouseContents(newContents, planetId as PlanetId, house, cellIdx, attrs.relativeLocation, attrs.retrograde === 'Yes');
+      }
+      return { ...prevContents, [chartIdD1]: newContents };
+    });
+
+    // Calculate D9 (Navamsha) chart
+    const chartIdD9 = "CHRT002";
+    const natalBirthDetails: BirthDetails = { planets: natalPlanets };
+    const d9Chart = AmshaChartUtil.calculateD9Chart(natalBirthDetails);
+
+    // Update houseContents for CHRT002 (D9 Chart)
+    setHouseContents(prevContents => {
+      let newContents = { ...prevContents[chartIdD9] };
+
+      // Clear existing planets in CHRT002
+      for (const houseKey in newContents) {
+        newContents[houseKey] = newContents[houseKey].map(planet => null);
+      }
+
+      // Determine Lagna House for D9
+      const d9LagnaPlanet = d9Chart.planets.find(p => p.id === 'lagna');
+      let lagnaHouseNumberD9 = 1; // Default to 1st house if lagna not found or calculated differently
+      if (d9LagnaPlanet) {
+        lagnaHouseNumberD9 = (d9LagnaPlanet.sign + 1 + 12) % 12 + 1;
+      }
+      setLagnaHouse(prev => ({ ...prev, [chartIdD9]: lagnaHouseNumberD9 }));
+
+      for (const d9Planet of d9Chart.planets) {
+        const location = (d9Planet.sign * 30) + d9Planet.degree; // Convert D9 sign/degree back to total longitude for getSignRelativeLocation
+        const { sign, relativeLocation } = getSignRelativeLocation(location);
+        const cellIdx = d9Planet.id === 'lagna' ? 1 : 4;
+
+        newContents = getNewHouseContents(newContents, d9Planet.id, sign.sno + 1, cellIdx, relativeLocation, calculatedAttributes[d9Planet.id]?.retrograde === 'Yes' || false);
+      }
+      return { ...prevContents, [chartIdD9]: newContents };
+    });
+
+    setShowBirthDetailsForm(false); // Optionally hide the form after submission
   };
 
   const handleLocationChange = () => {
@@ -52,33 +120,34 @@ export default function Home() {
     let newHouseNumber = (sign.sno - (lagnaHouse[selectedChartId] - 1) + 12) % 12 + 1;
     if (newHouseNumber < 1) newHouseNumber += 12; // Ensure house number is 1-12
 
-    const newAttributes: PlanetAttributes = { ...planetAttributes[selectedPlanetId as keyof typeof planetAttributes] };
+    const newAttributes: PlanetAttributes = { ...planetAttributes[selectedPlanetId as keyof typeof planetAttributes], location: 0, relativeLocation: 0 };
     newAttributes.retrograde = selectedPlanetAttributes.retrograde;
     newAttributes.sign = sign.id;
-    newAttributes.house = isNaN(newHouseNumber) ? "" : newHouseNumber + "";
-    newAttributes.location = location.toFixed(2) + "°";
-    newAttributes.relativeLocation = relativeLocation.toFixed(2) + "°";
+    newAttributes.house = newHouseNumber;
+    newAttributes.location = location;
+    newAttributes.relativeLocation = relativeLocation;
 
     const star = getStarAndPada(location);
-    newAttributes.star = `${t(star.name as TranslationKey)} - ${t('pada')} ${star.pada}`;
-    newAttributes.starLord = t(star.ruler as TranslationKey);
-    newAttributes.padaLord = star.padaRulers ? t(star.padaRulers[star.pada - 1] as TranslationKey) : "";
+    newAttributes.star = t(star.name);
+    newAttributes.pada = star.pada;
+    newAttributes.starLord = t(star.ruler);
+    newAttributes.padaLord = star.padaRulers ? t(star.padaRulers[star.pada - 1]) : "";
     newAttributes.aspect = newAttributes.aspect.map((a: number) => (a + newHouseNumber - 1) % 12 === 0 ? 12 : (a + newHouseNumber - 1) % 12);
     const starDetails = starAttributes[star.name as keyof typeof starAttributes];
     if (starDetails) {
-      newAttributes.deity = t(starDetails.deity as TranslationKey);
-      newAttributes.symbol = t(starDetails.symbol as TranslationKey);
-      newAttributes.guna = t(starDetails.guna as TranslationKey);
-      newAttributes.animal = t(starDetails.animal as TranslationKey);
-      newAttributes.gender = t(starDetails.gender as TranslationKey);
-      newAttributes.element = t(starDetails.element as TranslationKey);
+      newAttributes.deity = t(starDetails.deity);
+      newAttributes.symbol = t(starDetails.symbol);
+      newAttributes.guna = t(starDetails.guna);
+      newAttributes.animal = t(starDetails.animal);
+      newAttributes.gender = t(starDetails.gender);
+      newAttributes.element = t(starDetails.element);
     }
     setSelectedPlanetAttributes(newAttributes);
     setNewPlanetLocation(normalizeDegrees(location));
     setEditLocation(false);
     setHouseContents(prevContents => {
       let newContents = !prevContents[selectedChartId] ? {} : { ...prevContents[selectedChartId] };
-      newContents = getNewHouseContents(newContents, selectedPlanetId, sign.sno + 1, 3, relativeLocation);
+      newContents = getNewHouseContents(newContents, selectedPlanetId, sign.sno + 1, 3, relativeLocation, newAttributes.retrograde === 'Yes');
       return { ...prevContents, [selectedChartId]: newContents };
     });
   };
@@ -108,30 +177,11 @@ export default function Home() {
   };
 
   const handlePlanetClick = (planet: Planet, signId: string, houseNumber: number, chartId: string) => {
-    setSelectedPlanetId(planet.id);
+    const planetId = planet.id;
+    setSelectedPlanetId(planetId);
     setSelectedChartId(chartId);
     setSelectedPlanetData(planet);
-    const attributes: PlanetAttributes = { ...planetAttributes[planet.id as keyof typeof planetAttributes] };
-    attributes.retrograde = planet.retrograde ? "Yes" : "No";
-    attributes.sign = signId;
-    attributes.house = isNaN(houseNumber) ? "" : houseNumber + "";
-    const signIdx = ASTRO_SIGNS.findIndex(s => s.id === signId) + 1;
-    attributes.location = ((signIdx - 1) * 30 + planet.location).toFixed(2) + "°";
-    attributes.relativeLocation = planet.location.toFixed(2) + "°";
-    const star = getStarAndPada(parseFloat(attributes.location) as number);
-    attributes.star = `${t(star.name as TranslationKey)} - ${t('pada')} ${star.pada}`;
-    attributes.starLord = t(star.ruler as TranslationKey);
-    attributes.padaLord = star.padaRulers ? t(star.padaRulers[star.pada - 1] as TranslationKey) : "";
-    attributes.aspect = attributes.aspect.map((a: number) => (a + houseNumber - 1) % 12 === 0 ? 12 : (a + houseNumber - 1) % 12);
-    const starDetails = starAttributes[star.name as keyof typeof starAttributes];
-    if (starDetails) {
-      attributes.deity = t(starDetails.deity as TranslationKey);
-      attributes.symbol = t(starDetails.symbol as TranslationKey);
-      attributes.guna = t(starDetails.guna as TranslationKey);
-      attributes.animal = t(starDetails.animal as TranslationKey);
-      attributes.gender = t(starDetails.gender as TranslationKey);
-      attributes.element = t(starDetails.element as TranslationKey);
-    }
+    const attributes = calculatePlanetAttributes(planetId, planet.location, planet.retrograde, houseNumber);
     setSelectedPlanetAttributes(attributes);
     setEditLocation(false);
   };
@@ -203,12 +253,12 @@ export default function Home() {
     // For planets
     setHouseContents(prevContents => {
       let newContents = !prevContents[chartId] ? {} : { ...prevContents[chartId] };
-      newContents = getNewHouseContents(newContents, planetId, houseIndex, cellIdx, location);
+      newContents = getNewHouseContents(newContents, planetId, houseIndex, cellIdx, location, retrogradeState[planetId] || false);
       return { ...prevContents, [chartId]: newContents };
     });
   };
 
-  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: string, houseIdx: number, cellIdx: number, location: number) => {
+  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: PlanetId, houseIdx: number, cellIdx: number, location: number, isRetro: boolean) => {
     // Remove planet from its previous position
     for (const houseKey in contents) {
       contents[houseKey] = contents[houseKey].map(p => (p?.id === planetId ? null : p));
@@ -230,7 +280,7 @@ export default function Home() {
     const plnt = PLANETS.find(p => p.id === planetId);
     contents[houseIdx][cellIdx] = {
       id: planetId,
-      retrograde: !!retrogradeState[planetId],
+      retrograde: isRetro,
       abbr: plnt ? plnt.abbr : planetId,
       name: plnt ? plnt.name : planetId,
       location,
@@ -241,7 +291,9 @@ export default function Home() {
     if (isRahu || isKetu) {
       const otherPlanetId = isRahu ? 'ketu' : 'rahu';
       const seventhHouse = (houseIdx + 6) > 12 ? (houseIdx + 6) - 12 : houseIdx + 6;
-      getNewHouseContents(contents, otherPlanetId, seventhHouse, cellIdx, location);
+      if (!contents[seventhHouse] || !contents[seventhHouse][cellIdx] || contents[seventhHouse][cellIdx]?.id !== otherPlanetId) {
+        getNewHouseContents(contents, otherPlanetId, seventhHouse, cellIdx, location, true);
+      }
     }
     return contents;
   }
@@ -266,7 +318,7 @@ export default function Home() {
                 <div key={planet.id} className="flex items-center">
                   <DraggablePlanet
                     chartId=''
-                    planet={{ ...planet, name: t(planet.name as TranslationKey), location: 0.0 }}
+                    planet={{ ...planet, name: t(planet.name), location: 0.0 }}
                     toggleRetrograde={toggleRetrograde}
                     retrogradeState={retrogradeState[planet.id]}
                   ></DraggablePlanet>
@@ -278,12 +330,13 @@ export default function Home() {
             <div className="flex justify-between items-center mb-4">
               <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">{t('Reset')}</button>
               <div className="flex space-x-2">
-                <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded bg-blue-600 text-white font-bold`}>Birth Details</button>
+                <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
+                <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planet Positions')}</button>
                 <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Signs')}</button>
                 <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Houses')}</button>
               </div>
             </div>
-            {showBirthDetailsForm && <BirthDetailsForm />}
+            {showBirthDetailsForm && <BirthDetailsForm onDetailsSubmit={handleBirthDetailsSubmit} />}
             <h2 className="text-xl font-semibold mb-4 text-center">{t('Birth Chart')}</h2>
             <div className="flex justify-around">
               <SouthernChart
@@ -307,33 +360,37 @@ export default function Home() {
               <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 px-4 bg-gray-700 p-2 overflow-y-auto" style={{ gridTemplateColumns: '150px 1fr', maxWidth: '30%', minWidth: '30%', height: '380px' }}>
                 {selectedPlanetId ? (
                   <>
-                    <div>{t('planet')}</div><div>{t(selectedPlanetId as TranslationKey)}</div>
+                    <div>{t('planet')}</div><div>{t(selectedPlanetId)}</div>
                     {selectedPlanetAttributes && Object.entries(selectedPlanetAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{t(key as TranslationKey)}</div>
+                        <div>{t(key)}</div>
                         {key === 'location' ? (
                           <div>
                             {editLocation ? (
                               <div className="flex items-center space-x-2">
-                              <input
-                                type="number"
-                                value={newPlanetLocation}
-                                onChange={(e) => setNewPlanetLocation(parseFloat(e.target.value))}
-                                onBlur={handleLocationChange}
-                                className="w-20 p-1 bg-gray-600 border border-gray-500 rounded text-white"
-                              />
-                              <button onClick={() => setEditLocation(false)} className=" px-2 py-1 bg-blue-600 text-white rounded text-xs">X</button>
+                                <input
+                                  type="number"
+                                  value={newPlanetLocation}
+                                  onChange={(e) => setNewPlanetLocation(parseFloat(e.target.value))}
+                                  onBlur={handleLocationChange}
+                                  className="w-20 p-1 bg-gray-600 border border-gray-500 rounded text-white"
+                                />
+                                <button onClick={() => setEditLocation(false)} className="ml-2 bg-transparent text-white text-xs">X</button>
                               </div>
                             ) : (
                               <div>
-                                {t(value as TranslationKey)} 
-                                <button onClick={() => {setNewPlanetLocation(parseFloat(value));setEditLocation(true);}} className="ml-2 px-2 py-1 bg-blue-600 text-white rounded text-xs">{t('Edit')}</button>
+                                {t(value)}
+                                <button onClick={() => { setNewPlanetLocation(parseFloat(value)); setEditLocation(true); }} className="ml-2 bg-transparent text-white text-xs">
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
+                                  </svg>
+                                </button>
                               </div>
                             )}
-                            
+
                           </div>
                         ) : (
-                          <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKey)).join(', ') : t(value as TranslationKey)}</div>
+                          <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
                         )}
                       </Fragment>
                     ))}
@@ -343,18 +400,18 @@ export default function Home() {
                     <div>{t('houseNumber')}</div><div>{selectedHouseNumber}</div>
                     {selectedHouseAttributes && Object.entries(selectedHouseAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{t(key as TranslationKey)}</div>
-                        <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKey)).join(', ') : t(value as TranslationKey)}</div>
+                        <div>{t(key)}</div>
+                        <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
                       </Fragment>
                     ))}
                   </>
                 ) : selectedRasi ? (
                   <>
-                    <div>{t('name')}</div><div>{t(selectedRasi as TranslationKey)}</div>
+                    <div>{t('name')}</div><div>{t(selectedRasi)}</div>
                     {selectedRasiAttributes && Object.entries(selectedRasiAttributes).map(([key, value]) => (
                       <Fragment key={key}>
-                        <div>{t(key as TranslationKey)}</div>
-                        <div>{Array.isArray(value) ? value.map(v => t(v as TranslationKey)).join(', ') : t(value as TranslationKey)}</div>
+                        <div>{t(key)}</div>
+                        <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
                       </Fragment>
                     ))}
                   </>
@@ -363,6 +420,7 @@ export default function Home() {
                 )}
               </div>
             </div>
+            {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
           </section>
         </main>
         <footer className="bg-gray-800 p-4 shadow-md mt-4">

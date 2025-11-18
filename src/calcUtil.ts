@@ -1,9 +1,10 @@
 import { starAttributes } from './data/starAttributes';
-import { ASTRO_SIGNS } from './constants';
+import { SIGNS } from './data/rasiAttributes';
+import { planetAttributes, PlanetAttributes } from './data/planetAttributes';
 
 const stars = Object.keys(starAttributes);
 
-const SIGN_SPAN = 30; 
+const SIGN_SPAN = 30;
 const STAR_SPAN = 13.333333333; // 13° 20'
 const PADA_SPAN = 3.333333333;  // 3° 20'
 
@@ -49,10 +50,56 @@ export function getStarAndPada(longitude: number) {
 export function getSignRelativeLocation(totalDegrees: number) {
     const signIndex = Math.floor(totalDegrees / SIGN_SPAN);
     const relativeLocation = totalDegrees % SIGN_SPAN;
-    return { sign: ASTRO_SIGNS[signIndex], relativeLocation };
+    return { sign: SIGNS[signIndex], relativeLocation };
 }
 
 // normalize degrees to 0-360
 export function normalizeDegrees(degrees: number) {
     return (degrees % 360 + 360) % 360;
+}
+
+/**
+ * Calculates the detailed attributes of a planet based on its position, retrograde status, and house.
+ *
+ * @param {string} planetId The ID of the planet (e.g., 'sun', 'moon').
+ * @param {number} pos The celestial longitude of the planet in degrees (0 to 360).
+ * @param {boolean} isRetro Whether the planet is in retrograde motion.
+ * @param {number} house The house number (1 to 12) where the planet is located. If less than 1, it will be calculated based on lagna.
+ * @param {number} lagna The ascendant sign number (1 to 12). Default is 1 (Aries).
+ * @returns {PlanetAttributes} An object containing the calculated attributes of the planet.
+ */
+export function calculatePlanetAttributes(planetId: string, pos: number, isRetro: boolean, house: number, lagna: number = 1): PlanetAttributes {
+    const { sign, relativeLocation } = getSignRelativeLocation(pos);
+    const star = getStarAndPada(pos);
+
+    const attributes: PlanetAttributes = { ...planetAttributes[planetId], location: 0, relativeLocation: 0 };
+    attributes.retrograde = isRetro ? "Yes" : "No";
+    attributes.sign = sign.id;
+    attributes.location = pos;
+    attributes.relativeLocation = relativeLocation;
+
+    if (house < 1) {
+        const signIdx = SIGNS.findIndex(s => s.id === sign.id) + 1;
+        house = ((signIdx - lagna + 12) % 12) + 1;
+        if (house < 1) house += 12; // Ensure house number is 1-12
+    }
+    attributes.house = house;
+    attributes.aspect = attributes.aspect.map((a: number) => (a + house - 1) % 12 === 0 ? 12 : (a + house - 1) % 12);
+
+    attributes.star = star.name
+    attributes.pada = star.pada;
+    attributes.starLord = star.ruler;
+    attributes.padaLord = star.padaRulers[star.pada - 1];
+
+    const starDetails = starAttributes[star.name];
+    if (starDetails) {
+        attributes.deity = starDetails.deity;
+        attributes.symbol = starDetails.symbol;
+        attributes.guna = starDetails.guna;
+        attributes.animal = starDetails.animal;
+        attributes.gender = starDetails.gender;
+        attributes.element = starDetails.element;
+    }
+
+    return attributes;
 }
