@@ -1,4 +1,4 @@
-import { AmshaChartUtil } from './AmshaChartUtil';
+import { AmshaChartUtil, AMSHAS } from './AmshaChartUtil';
 import { BirthDetails, PlanetNatalPosition, SignType, SignNature } from './types';
 
 describe('AmshaChartUtil', () => {
@@ -67,124 +67,111 @@ describe('AmshaChartUtil', () => {
     });
   });
 
-  describe('D1 (Rashi) Chart', () => {
+  describe('calculateAmshaChart', () => {
     it('should return the natal positions for D1 chart', () => {
       const natalPlanets: PlanetNatalPosition[] = [
         { id: 'sun', longitude: 15 }, // Aries 15
         { id: 'moon', longitude: 45 }, // Taurus 15
       ];
       const birthDetails = createBirthDetails(natalPlanets);
-      const d1Chart = AmshaChartUtil.calculateD1Chart(birthDetails);
+      const d1Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 1);
 
       expect(d1Chart.amshaNumber).toBe(1);
       expect(d1Chart.planets).toHaveLength(2);
       expect(d1Chart.planets[0]).toEqual({ id: 'sun', sign: 0, degree: 15 });
       expect(d1Chart.planets[1]).toEqual({ id: 'moon', sign: 1, degree: 15 });
     });
-  });
 
-  describe('D2 (Hora) Chart', () => {
-    // Example: Planet at Aries 10 (Odd sign, < 15 deg) -> Leo 10
-    // Example: Planet at Aries 20 (Odd sign, >= 15 deg) -> Cancer 20
-    // Example: Planet at Taurus 10 (Even sign, < 15 deg) -> Cancer 10
-    // Example: Planet at Taurus 20 (Even sign, >= 15 deg) -> Leo 20
-    it('should correctly calculate Hora for a planet in an odd sign < 15 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'sun', longitude: 10 }]; // Aries 10
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d2Chart = AmshaChartUtil.calculateD2Chart(birthDetails);
-      expect(d2Chart.planets[0]).toEqual({ id: 'sun', sign: 4, degree: 10 }); // Leo 10
+    describe('D2 (Hora) Chart', () => {
+      it('should correctly calculate Hora for a planet in an odd sign < 15 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'sun', longitude: 10 }]; // Aries 10
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d2Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 2);
+        expect(d2Chart.planets[0]).toEqual({ id: 'sun', sign: 4, degree: 10 }); // Leo 10
+      });
+
+      it('should correctly calculate Hora for a planet in an odd sign >= 15 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'moon', longitude: 20 }]; // Aries 20
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d2Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 2);
+        expect(d2Chart.planets[0]).toEqual({ id: 'moon', sign: 3, degree: 20 }); // Cancer 20
+      });
+
+      it('should correctly calculate Hora for a planet in an even sign < 15 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'mars', longitude: 30 + 10 }]; // Taurus 10
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d2Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 2);
+        expect(d2Chart.planets[0]).toEqual({ id: 'mars', sign: 3, degree: 10 }); // Cancer 10
+      });
+
+      it('should correctly calculate Hora for a planet in an even sign >= 15 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'mercury', longitude: 30 + 20 }]; // Taurus 20
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d2Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 2);
+        expect(d2Chart.planets[0]).toEqual({ id: 'mercury', sign: 4, degree: 20 }); // Leo 20
+      });
     });
 
-    it('should correctly calculate Hora for a planet in an odd sign >= 15 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'moon', longitude: 20 }]; // Aries 20
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d2Chart = AmshaChartUtil.calculateD2Chart(birthDetails);
-      expect(d2Chart.planets[0]).toEqual({ id: 'moon', sign: 3, degree: 20 }); // Cancer 20
+    describe('D9 (Navamsha) Chart', () => {
+      it('should correctly calculate Navamsha for a planet in a movable sign', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'mars', longitude: 15.333333 }]; // Aries 15°20'
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d9Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 9);
+        expect(d9Chart.planets[0].id).toBe('mars');
+        expect(d9Chart.planets[0].sign).toBe(4); // Leo
+        expect(d9Chart.planets[0].degree).toBeCloseTo(17.999997); // 17°20'
+      });
+
+      it('should correctly calculate Navamsha for a planet in a fixed sign', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'jupiter', longitude: 4 * 30 + 10 }]; // Leo 10
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d9Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 9);
+        expect(d9Chart.planets[0].id).toBe('jupiter');
+        expect(d9Chart.planets[0].sign).toBe(3); // Cancer (Leo (4) + 8 + 3 divisions = 15 % 12 = 3)
+        expect(d9Chart.planets[0].degree).toBeCloseTo(0);
+      });
+
+      it('should correctly calculate Navamsha for a planet in a dual sign', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'venus', longitude: 2 * 30 + 10 }]; // Gemini 10
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d9Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 9);
+        expect(d9Chart.planets[0].id).toBe('venus');
+        expect(d9Chart.planets[0].sign).toBe(9); // Capricorn (Gemini (2) + 4 + 3 divisions = 9)
+        expect(d9Chart.planets[0].degree).toBeCloseTo(0);
+      });
     });
 
-    it('should correctly calculate Hora for a planet in an even sign < 15 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'mars', longitude: 30 + 10 }]; // Taurus 10
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d2Chart = AmshaChartUtil.calculateD2Chart(birthDetails);
-      expect(d2Chart.planets[0]).toEqual({ id: 'mars', sign: 3, degree: 10 }); // Cancer 10
-    });
+    describe('D30 (Trimsamsa) Chart', () => {
+      it('should correctly calculate Trimsamsa for an odd sign 0-5 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 4 }]; // Aries 4
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d30Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 30);
+        expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 0, degree: 4 }); // Aries 4
+      });
 
-    it('should correctly calculate Hora for a planet in an even sign >= 15 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'mercury', longitude: 30 + 20 }]; // Taurus 20
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d2Chart = AmshaChartUtil.calculateD2Chart(birthDetails);
-      expect(d2Chart.planets[0]).toEqual({ id: 'mercury', sign: 4, degree: 20 }); // Leo 20
-    });
-  });
+      it('should correctly calculate Trimsamsa for an odd sign 5-10 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 7 }]; // Aries 7
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d30Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 30);
+        expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 10, degree: 7 }); // Aquarius 7
+      });
 
-  describe('D9 (Navamsha) Chart', () => {
-    // Example from search result: Mars at 15°20' in Aries (Movable) -> Leo 17°20'
-    it('should correctly calculate Navamsha for a planet in a movable sign', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'mars', longitude: 15.333333 }]; // Aries 15°20'
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d9Chart = AmshaChartUtil.calculateD9Chart(birthDetails);
-      expect(d9Chart.planets[0].id).toBe('mars');
-      expect(d9Chart.planets[0].sign).toBe(4); // Leo
-      expect(d9Chart.planets[0].degree).toBeCloseTo(17.999997); // 17°20'
-    });
-
-    // Example: Planet at Leo 10 (Fixed) -> 9th from Leo is Aries (0). 10 * 9 = 90. 90 % 30 = 0. So Aries 0.
-    it('should correctly calculate Navamsha for a planet in a fixed sign', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'jupiter', longitude: 4 * 30 + 10 }]; // Leo 10
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d9Chart = AmshaChartUtil.calculateD9Chart(birthDetails);
-      expect(d9Chart.planets[0].id).toBe('jupiter');
-      expect(d9Chart.planets[0].sign).toBe(3); // Cancer (Leo (4) + 8 + 3 divisions = 15 % 12 = 3)
-      expect(d9Chart.planets[0].degree).toBeCloseTo(0);
-    });
-
-    // Example: Planet at Gemini 10 (Dual) -> 5th from Gemini is Libra (6). 10 * 9 = 90. 90 % 30 = 0. So Libra 0.
-    it('should correctly calculate Navamsha for a planet in a dual sign', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'venus', longitude: 2 * 30 + 10 }]; // Gemini 10
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d9Chart = AmshaChartUtil.calculateD9Chart(birthDetails);
-      expect(d9Chart.planets[0].id).toBe('venus');
-      expect(d9Chart.planets[0].sign).toBe(9); // Capricorn (Gemini (2) + 4 + 3 divisions = 9)
-      expect(d9Chart.planets[0].degree).toBeCloseTo(0);
-    });
-  });
-
-  describe('D30 (Trimsamsa) Chart', () => {
-    // Odd Sign (Aries)
-    // 0-5 degrees: Aries (0)
-    it('should correctly calculate Trimsamsa for an odd sign 0-5 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 4 }]; // Aries 4
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d30Chart = AmshaChartUtil.calculateD30Chart(birthDetails);
-      expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 0, degree: 4 }); // Aries 4
-    });
-
-    // 5-10 degrees: Aquarius (10)
-    it('should correctly calculate Trimsamsa for an odd sign 5-10 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 7 }]; // Aries 7
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d30Chart = AmshaChartUtil.calculateD30Chart(birthDetails);
-      expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 10, degree: 7 }); // Aquarius 7
-    });
-
-    // Even Sign (Taurus)
-    // 0-5 degrees: Taurus (1)
-    it('should correctly calculate Trimsamsa for an even sign 0-5 degrees', () => {
-      const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 30 + 3 }]; // Taurus 3
-      const birthDetails = createBirthDetails(natalPlanets);
-      const d30Chart = AmshaChartUtil.calculateD30Chart(birthDetails);
-      expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 1, degree: 3 }); // Taurus 3
+      it('should correctly calculate Trimsamsa for an even sign 0-5 degrees', () => {
+        const natalPlanets: PlanetNatalPosition[] = [{ id: 'saturn', longitude: 30 + 3 }]; // Taurus 3
+        const birthDetails = createBirthDetails(natalPlanets);
+        const d30Chart = AmshaChartUtil.calculateAmshaChart(birthDetails, 30);
+        expect(d30Chart.planets[0]).toEqual({ id: 'saturn', sign: 1, degree: 3 }); // Taurus 3
+      });
     });
   });
 
-  // Test calculateAllAmshaCharts
   describe('calculateAllAmshaCharts', () => {
     it('should calculate all implemented Amsha charts', () => {
       const natalPlanets: PlanetNatalPosition[] = [{ id: 'sun', longitude: 15 }]; // Aries 15
       const birthDetails = createBirthDetails(natalPlanets);
-      const allCharts = AmshaChartUtil.calculateAllAmshaCharts(birthDetails);
+      const allCharts = AMSHAS.map(amsha => AmshaChartUtil.calculateAmshaChart(birthDetails, amsha.number));
 
-      expect(allCharts).toHaveLength(16); // D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60 (16 charts)
+      expect(allCharts).toHaveLength(AMSHAS.length);
 
       const d9Chart = allCharts.find((chart) => chart.amshaNumber === 9);
       expect(d9Chart).toBeDefined();

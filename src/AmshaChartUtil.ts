@@ -7,6 +7,25 @@ import {
   SignNature,
 } from './types';
 
+export const AMSHAS = [
+  { number: 1, abbr: "D1", represents: "Lagna" },
+  { number: 2, abbr: "D2", represents: "Wealth" },
+  { number: 3, abbr: "D3", represents: "Siblings" },
+  { number: 4, abbr: "D4", represents: "Luck" },
+  { number: 7, abbr: "D7", represents: "Children" },
+  { number: 9, abbr: "D9", represents: "Spouse" },
+  { number: 10, abbr: "D10", represents: "Profession" },
+  { number: 12, abbr: "D12", represents: "Parents" },
+  { number: 16, abbr: "D16", represents: "Vehicles" },
+  { number: 20, abbr: "D20", represents: "Religious" },
+  { number: 24, abbr: "D24", represents: "Education" },
+  { number: 27, abbr: "D27", represents: "Strength" },
+  { number: 30, abbr: "D30", represents: "Misfortune" },
+  { number: 40, abbr: "D40", represents: "Maternal" },
+  { number: 45, abbr: "D45", represents: "Paternal" },
+  { number: 60, abbr: "D60", represents: "Past Lives" },
+];
+
 export class AmshaChartUtil {
   /**
    * Converts a total longitude in degrees (0-360) to a sign number (0-11) and degree within that sign (0-29.999...).
@@ -256,221 +275,15 @@ export class AmshaChartUtil {
   }
 
   /**
-   * Calculates the D1 (Rashi) chart.
+   * Calculates a specific Amsha (divisional) chart for the given birth details.
    * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D1 AmshaChart.
+   * @param amshaNumber The divisional chart number (e.g., 9 for Navamsha).
+   * @returns The calculated AmshaChart.
    */
-  public static calculateD1Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) => {
-      const { sign, degree } = AmshaChartUtil.degreesToSignAndDegree(planet.longitude);
-      return { id: planet.id, sign, degree };
-    });
-    return { amshaNumber: 1, planets };
-  }
-
-  /**
-   * Calculates the D2 (Hora) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D2 AmshaChart.
-   */
-  public static calculateD2Chart(birthDetails: BirthDetails): AmshaChart {
+  public static calculateAmshaChart(birthDetails: BirthDetails, amshaNumber: number): AmshaChart {
     const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 2),
+      AmshaChartUtil.calculateAmshaPosition(planet, amshaNumber),
     );
-    return { amshaNumber: 2, planets };
-  }
-
-  /**
-   * Calculates the D3 (Drekkana) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D3 AmshaChart.
-   */
-  public static calculateD3Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 3),
-    );
-    return { amshaNumber: 3, planets };
-  }
-
-  /**
-   * Calculates the D4 (Chaturthamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D4 AmshaChart.
-   */
-  public static calculateD4Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 4),
-    );
-    return { amshaNumber: 4, planets };
-  }
-
-  /**
-   * Calculates the D7 (Saptamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D7 AmshaChart.
-   */
-  public static calculateD7Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 7),
-    );
-    return { amshaNumber: 7, planets };
-  }
-
-  /**
-   * Calculates the D9 (Navamsha) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D9 AmshaChart.
-   */
-  public static calculateD9Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 9),
-    );
-    return { amshaNumber: 9, planets };
-  }
-
-  /**
-   * Calculates the D10 (Dasamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D10 AmshaChart.
-   */
-  public static calculateD10Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 10),
-    );
-    return { amshaNumber: 10, planets };
-  }
-
-  /**
-   * Calculates the D12 (Dwadasamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D12 AmshaChart.
-   */
-  public static calculateD12Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 12),
-    );
-    return { amshaNumber: 12, planets };
-  }
-
-  /**
-   * Calculates the D16 (Shodasamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D16 AmshaChart.
-   */
-  public static calculateD16Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 16),
-    );
-    return { amshaNumber: 16, planets };
-  }
-
-  /**
-   * Calculates the D20 (Vimsamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D20 AmshaChart.
-   */
-  public static calculateD20Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 20),
-    );
-    return { amshaNumber: 20, planets };
-  }
-
-  /**
-   * Calculates the D24 (Siddhamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D24 AmshaChart.
-   */
-  public static calculateD24Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 24),
-    );
-    return { amshaNumber: 24, planets };
-  }
-
-  /**
-   * Calculates the D27 (Bhamsha) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D27 AmshaChart.
-   */
-  public static calculateD27Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 27),
-    );
-    return { amshaNumber: 27, planets };
-  }
-
-  /**
-   * Calculates the D30 (Trimsamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D30 AmshaChart.
-   */
-  public static calculateD30Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 30),
-    );
-    return { amshaNumber: 30, planets };
-  }
-
-  /**
-   * Calculates the D40 (Khavedamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D40 AmshaChart.
-   */
-  public static calculateD40Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 40),
-    );
-    return { amshaNumber: 40, planets };
-  }
-
-  /**
-   * Calculates the D45 (Akshavedamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D45 AmshaChart.
-   */
-  public static calculateD45Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 45),
-    );
-    return { amshaNumber: 45, planets };
-  }
-
-  /**
-   * Calculates the D60 (Shashtiamsa) chart.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns The D60 AmshaChart.
-   */
-  public static calculateD60Chart(birthDetails: BirthDetails): AmshaChart {
-    const planets: AmshaPlanetPosition[] = birthDetails.planets.map((planet) =>
-      AmshaChartUtil.calculateAmshaPosition(planet, 60),
-    );
-    return { amshaNumber: 60, planets };
-  }
-
-  /**
-   * Calculates all implemented Amsha (divisional) charts for the given birth details.
-   * @param birthDetails The birth details containing planetary natal positions.
-   * @returns An array of AmshaChart objects, one for each implemented Amsha.
-   */
-  public static calculateAllAmshaCharts(birthDetails: BirthDetails): AmshaChart[] {
-    return [
-      AmshaChartUtil.calculateD1Chart(birthDetails),
-      AmshaChartUtil.calculateD2Chart(birthDetails),
-      AmshaChartUtil.calculateD3Chart(birthDetails),
-      AmshaChartUtil.calculateD4Chart(birthDetails),
-      AmshaChartUtil.calculateD7Chart(birthDetails),
-      AmshaChartUtil.calculateD9Chart(birthDetails),
-      AmshaChartUtil.calculateD10Chart(birthDetails),
-      AmshaChartUtil.calculateD12Chart(birthDetails),
-      AmshaChartUtil.calculateD16Chart(birthDetails),
-      AmshaChartUtil.calculateD20Chart(birthDetails),
-      AmshaChartUtil.calculateD24Chart(birthDetails),
-      AmshaChartUtil.calculateD27Chart(birthDetails),
-      AmshaChartUtil.calculateD30Chart(birthDetails),
-      AmshaChartUtil.calculateD40Chart(birthDetails),
-      AmshaChartUtil.calculateD45Chart(birthDetails),
-      AmshaChartUtil.calculateD60Chart(birthDetails),
-    ];
+    return { amshaNumber, planets };
   }
 }

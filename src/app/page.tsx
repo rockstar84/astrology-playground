@@ -14,8 +14,10 @@ import { HouseAttributes, houseAttributes } from '@/data/houseAttributes';
 import { planetAttributes, PlanetAttributes, PLANETS } from '@/data/planetAttributes';
 import { starAttributes } from '@/data/starAttributes';
 import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/calcUtil';
-import { AmshaChartUtil } from '../AmshaChartUtil';
+import { AmshaChartUtil, AMSHAS } from '../AmshaChartUtil';
 import { Planet, BirthDetails, PlanetNatalPosition, PlanetId } from '../types';
+
+
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
@@ -36,6 +38,10 @@ export default function Home() {
   const [selectedPlanetData, setSelectedPlanetData] = useState<Planet | null>(null);
   const [calculatedPlanetAttributes, setCalculatedPlanetAttributes] = useState<{ [key: string]: PlanetAttributes } | null>(null);
   const [showPlanetAttributes, setShowPlanetAttributes] = useState<boolean>(false);
+  const [isPlanetsPanelOpen, setIsPlanetsPanelOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<'planets' | 'details'>('planets');
+  const [chartAmshas, setChartAmshas] = useState<{ [key: string]: number }>({ "CHRT001": 1, "CHRT002": 9 });
+  const [natalBirthDetails, setNatalBirthDetails] = useState<BirthDetails | null>(null);
 
   // This method is hack to trigger re-rendering with updated translations
   // Need to check if this works in production build as well
@@ -44,70 +50,59 @@ export default function Home() {
     return t1(key);
   };
 
+  const handleAmshaChange = (chartId: string, amshaNumber: number, birthDetails: BirthDetails | null) => {
+    if (!birthDetails) return;
+
+    setChartAmshas(prev => ({ ...prev, [chartId]: amshaNumber }));
+
+    const amshaChart = AmshaChartUtil.calculateAmshaChart(birthDetails, amshaNumber);
+
+    setHouseContents(prevContents => {
+      let newContents = { ...prevContents[chartId] };
+
+      // Clear existing planets in the chart
+      for (const houseKey in newContents) {
+        newContents[houseKey] = newContents[houseKey].map(() => null);
+      }
+
+      // Determine Lagna House for the chart
+      const lagnaPlanet = amshaChart.planets.find(p => p.id === 'lagna');
+      let lagnaHouseNumber = 1;
+      if (lagnaPlanet) {
+        lagnaHouseNumber = (lagnaPlanet.sign + 1 + 12) % 12 + 1;
+      }
+      setLagnaHouse(prev => ({ ...prev, [chartId]: lagnaHouseNumber }));
+
+      for (const amshaPlanet of amshaChart.planets) {
+        const location = (amshaPlanet.sign * 30) + amshaPlanet.degree;
+        const { sign, relativeLocation } = getSignRelativeLocation(location);
+        const cellIdx = amshaPlanet.id === 'lagna' ? 1 : 4;
+
+        newContents = getNewHouseContents(newContents, amshaPlanet.id, sign.sno + 1, cellIdx, relativeLocation, calculatedPlanetAttributes?.[amshaPlanet.id]?.retrograde === 'Yes' || false);
+      }
+      return { ...prevContents, [chartId]: newContents };
+    });
+  };
+
   const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[]) => {
+    const newNatalBirthDetails: BirthDetails = { planets: natalPlanets };
+    setNatalBirthDetails(newNatalBirthDetails);
+
     // Calculate D1 (Rashi) chart attributes
-    const chartIdD1 = "CHRT001";
     const calculatedAttributes = {} as { [key in PlanetId]: PlanetAttributes };
     const lagna = natalPlanets.find(p => p.id === 'lagna') || natalPlanets[0];
     const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.isRetro, -1, 1);
     calculatedAttributes[lagna.id] = attributes;
     const lagnaHseNo = attributes.house || 1;
-    setLagnaHouse(prev => ({ ...prev, [chartIdD1]: lagnaHseNo + 1 }));
     for (const p of natalPlanets) {
       if (p.id === 'lagna') continue;
       calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.isRetro, -1, lagnaHseNo);
     }
     setCalculatedPlanetAttributes(calculatedAttributes);
 
-    // Update houseContents for CHRT001 (D1 Chart)
-    setHouseContents(prevContents => {
-      let newContents = { ...prevContents[chartIdD1] };
-
-      // Clear existing planets in CHRT001 to avoid duplicates
-      for (const houseKey in newContents) {
-        newContents[houseKey] = newContents[houseKey].map(planet => null);
-      }
-
-      for (const planetId in calculatedAttributes) {
-        const attrs = calculatedAttributes[planetId as PlanetId];
-        const house = (attrs.house || 1) + 1;
-        const cellIdx = planetId == 'lagna' ? 1 : 4; // Default cell index, can be refined later
-        newContents = getNewHouseContents(newContents, planetId as PlanetId, house, cellIdx, attrs.relativeLocation, attrs.retrograde === 'Yes');
-      }
-      return { ...prevContents, [chartIdD1]: newContents };
-    });
-
-    // Calculate D9 (Navamsha) chart
-    const chartIdD9 = "CHRT002";
-    const natalBirthDetails: BirthDetails = { planets: natalPlanets };
-    const d9Chart = AmshaChartUtil.calculateD9Chart(natalBirthDetails);
-
-    // Update houseContents for CHRT002 (D9 Chart)
-    setHouseContents(prevContents => {
-      let newContents = { ...prevContents[chartIdD9] };
-
-      // Clear existing planets in CHRT002
-      for (const houseKey in newContents) {
-        newContents[houseKey] = newContents[houseKey].map(planet => null);
-      }
-
-      // Determine Lagna House for D9
-      const d9LagnaPlanet = d9Chart.planets.find(p => p.id === 'lagna');
-      let lagnaHouseNumberD9 = 1; // Default to 1st house if lagna not found or calculated differently
-      if (d9LagnaPlanet) {
-        lagnaHouseNumberD9 = (d9LagnaPlanet.sign + 1 + 12) % 12 + 1;
-      }
-      setLagnaHouse(prev => ({ ...prev, [chartIdD9]: lagnaHouseNumberD9 }));
-
-      for (const d9Planet of d9Chart.planets) {
-        const location = (d9Planet.sign * 30) + d9Planet.degree; // Convert D9 sign/degree back to total longitude for getSignRelativeLocation
-        const { sign, relativeLocation } = getSignRelativeLocation(location);
-        const cellIdx = d9Planet.id === 'lagna' ? 1 : 4;
-
-        newContents = getNewHouseContents(newContents, d9Planet.id, sign.sno + 1, cellIdx, relativeLocation, calculatedAttributes[d9Planet.id]?.retrograde === 'Yes' || false);
-      }
-      return { ...prevContents, [chartIdD9]: newContents };
-    });
+    // Set up D1 and D9 charts
+    handleAmshaChange("CHRT001", 1, newNatalBirthDetails);
+    handleAmshaChange("CHRT002", 9, newNatalBirthDetails);
 
     setShowBirthDetailsForm(false); // Optionally hide the form after submission
   };
@@ -195,6 +190,8 @@ export default function Home() {
     setSelectedHouseAttributes(null);
     setSelectedPlanetId(null);
     setSelectedPlanetAttributes(null);
+    setNatalBirthDetails(null);
+    setChartAmshas({ "CHRT001": 1, "CHRT002": 9 });
   };
 
   const toggleRetrograde = (planetId: string) => {
@@ -224,7 +221,8 @@ export default function Home() {
       }
       if (planetId === 'lagna') {
         setLagnaHouse(prev => {
-          const { [_chartId]: _, ...rest } = prev;
+          const { ...rest } = prev;
+          delete rest[_chartId];
           return rest;
         });
       }
@@ -311,21 +309,6 @@ export default function Home() {
         </header>
 
         <main className="flex flex-1 p-4">
-          <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner mr-4">
-            <h2 className="text-xl font-semibold mb-4">{t('Planets')}</h2>
-            <div className="space-y-2">
-              {PLANETS.map(planet => (
-                <div key={planet.id} className="flex items-center">
-                  <DraggablePlanet
-                    chartId=''
-                    planet={{ ...planet, name: t(planet.name), location: 0.0 }}
-                    toggleRetrograde={toggleRetrograde}
-                    retrogradeState={retrogradeState[planet.id]}
-                  ></DraggablePlanet>
-                </div>
-              ))}
-            </div>
-          </aside>
           <section className="flex-1 bg-gray-800 p-4 rounded-lg shadow-inner">
             <div className="flex justify-between items-center mb-4">
               <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">{t('Reset')}</button>
@@ -334,94 +317,160 @@ export default function Home() {
                 <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planet Positions')}</button>
                 <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Signs')}</button>
                 <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Houses')}</button>
+                <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
+                  <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
+                  </svg>
+                </button>
               </div>
             </div>
             {showBirthDetailsForm && <BirthDetailsForm onDetailsSubmit={handleBirthDetailsSubmit} />}
             <h2 className="text-xl font-semibold mb-4 text-center">{t('Birth Chart')}</h2>
             <div className="flex justify-around">
-              <SouthernChart
-                id="CHRT001"
-                lagnaHouse={lagnaHouse["CHRT001"] || null}
-                houseContents={houseContents["CHRT001"] || {}}
-                toggleRetrograde={toggleRetrograde}
-                handleRasiClick={handleRasiClick}
-                handleHouseClick={handleHouseClick}
-                handlePlanetClick={handlePlanetClick}
-              />
-              <SouthernChart
-                id="CHRT002"
-                lagnaHouse={lagnaHouse["CHRT002"] || null}
-                houseContents={houseContents["CHRT002"] || {}}
-                toggleRetrograde={toggleRetrograde}
-                handleRasiClick={handleRasiClick}
-                handleHouseClick={handleHouseClick}
-                handlePlanetClick={handlePlanetClick}
-              />
-              <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 px-4 bg-gray-700 p-2 overflow-y-auto" style={{ gridTemplateColumns: '150px 1fr', maxWidth: '30%', minWidth: '30%', height: '380px' }}>
-                {selectedPlanetId ? (
-                  <>
-                    <div>{t('planet')}</div><div>{t(selectedPlanetId)}</div>
-                    {selectedPlanetAttributes && Object.entries(selectedPlanetAttributes).map(([key, value]) => (
-                      <Fragment key={key}>
-                        <div>{t(key)}</div>
-                        {key === 'location' ? (
-                          <div>
-                            {editLocation ? (
-                              <div className="flex items-center space-x-2">
-                                <input
-                                  type="number"
-                                  value={newPlanetLocation}
-                                  onChange={(e) => setNewPlanetLocation(parseFloat(e.target.value))}
-                                  onBlur={handleLocationChange}
-                                  className="w-20 p-1 bg-gray-600 border border-gray-500 rounded text-white"
-                                />
-                                <button onClick={() => setEditLocation(false)} className="ml-2 bg-transparent text-white text-xs">X</button>
-                              </div>
-                            ) : (
-                              <div>
-                                {t(value)}
-                                <button onClick={() => { setNewPlanetLocation(parseFloat(value)); setEditLocation(true); }} className="ml-2 bg-transparent text-white text-xs">
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
-                                  </svg>
-                                </button>
-                              </div>
-                            )}
-
-                          </div>
-                        ) : (
-                          <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
-                        )}
-                      </Fragment>
+              <div>
+                <div className="flex justify-center mb-2">
+                  <select
+                    value={chartAmshas["CHRT001"]}
+                    onChange={(e) => handleAmshaChange("CHRT001", parseInt(e.target.value), natalBirthDetails)}
+                    className="bg-gray-700 text-white p-1 rounded"
+                  >
+                    {AMSHAS.map(amsha => (
+                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {amsha.represents}</option>
                     ))}
-                  </>
-                ) : selectedHouseNumber ? (
-                  <>
-                    <div>{t('houseNumber')}</div><div>{selectedHouseNumber}</div>
-                    {selectedHouseAttributes && Object.entries(selectedHouseAttributes).map(([key, value]) => (
-                      <Fragment key={key}>
-                        <div>{t(key)}</div>
-                        <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
-                      </Fragment>
+                  </select>
+                </div>
+                <SouthernChart
+                  id="CHRT001"
+                  lagnaHouse={lagnaHouse["CHRT001"] || null}
+                  houseContents={houseContents["CHRT001"] || {}}
+                  toggleRetrograde={toggleRetrograde}
+                  handleRasiClick={handleRasiClick}
+                  handleHouseClick={handleHouseClick}
+                  handlePlanetClick={handlePlanetClick}
+                />
+              </div>
+              <div>
+                <div className="flex justify-center mb-2">
+                  <select
+                    value={chartAmshas["CHRT002"]}
+                    onChange={(e) => handleAmshaChange("CHRT002", parseInt(e.target.value), natalBirthDetails)}
+                    className="bg-gray-700 text-white p-1 rounded"
+                  >
+                    {AMSHAS.map(amsha => (
+                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {amsha.represents}</option>
                     ))}
-                  </>
-                ) : selectedRasi ? (
-                  <>
-                    <div>{t('name')}</div><div>{t(selectedRasi)}</div>
-                    {selectedRasiAttributes && Object.entries(selectedRasiAttributes).map(([key, value]) => (
-                      <Fragment key={key}>
-                        <div>{t(key)}</div>
-                        <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
-                      </Fragment>
-                    ))}
-                  </>
-                ) : (
-                  <p className='col-span-2 text-xs'>{t('Click on a Rasi, House, or Planet to see details.')}</p>
-                )}
+                  </select>
+                </div>
+                <SouthernChart
+                  id="CHRT002"
+                  lagnaHouse={lagnaHouse["CHRT002"] || null}
+                  houseContents={houseContents["CHRT002"] || {}}
+                  toggleRetrograde={toggleRetrograde}
+                  handleRasiClick={handleRasiClick}
+                  handleHouseClick={handleHouseClick}
+                  handlePlanetClick={handlePlanetClick}
+                />
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
           </section>
+          {isPlanetsPanelOpen && (
+            <aside className="w-1/4 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">
+              <div className="flex border-b border-gray-700">
+                <button
+                  onClick={() => setActiveTab('planets')}
+                  className={`py-2 px-4 font-semibold ${activeTab === 'planets' ? 'text-white border-b-2 border-blue-500' : 'text-gray-400'}`}
+                >
+                  {t('Planets')}
+                </button>
+                <button
+                  onClick={() => setActiveTab('details')}
+                  className={`py-2 px-4 font-semibold ${activeTab === 'details' ? 'text-white border-b-2 border-blue-500' : 'text-gray-400'}`}
+                >
+                  {t('Details')}
+                </button>
+              </div>
+              <div className="flex-grow overflow-y-auto">
+                {activeTab === 'planets' && (
+                  <div className="space-y-2 mt-4">
+                    {PLANETS.map(planet => (
+                      <div key={planet.id} className="flex items-center">
+                        <DraggablePlanet
+                          chartId=''
+                          planet={{ ...planet, name: t(planet.name), location: 0.0 }}
+                          toggleRetrograde={toggleRetrograde}
+                          retrogradeState={retrogradeState[planet.id]}
+                        ></DraggablePlanet>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {activeTab === 'details' && (
+                  <div id="details" className="grid grid-cols-2 auto-rows-max gap-x-2 p-2 mt-4">
+                    {selectedPlanetId ? (
+                      <>
+                        <div>{t('planet')}</div><div>{t(selectedPlanetId)}</div>
+                        {selectedPlanetAttributes && Object.entries(selectedPlanetAttributes).map(([key, value]) => (
+                          <Fragment key={key}>
+                            <div>{t(key)}</div>
+                            {key === 'location' ? (
+                              <div>
+                                {editLocation ? (
+                                  <div className="flex items-center space-x-2">
+                                    <input
+                                      type="number"
+                                      value={newPlanetLocation}
+                                      onChange={(e) => setNewPlanetLocation(parseFloat(e.target.value))}
+                                      onBlur={handleLocationChange}
+                                      className="w-20 p-1 bg-gray-600 border border-gray-500 rounded text-white"
+                                    />
+                                    <button onClick={() => setEditLocation(false)} className="ml-2 bg-transparent text-white text-xs">X</button>
+                                  </div>
+                                ) : (
+                                  <div>
+                                    {t(value)}
+                                    <button onClick={() => { setNewPlanetLocation(parseFloat(value)); setEditLocation(true); }} className="ml-2 bg-transparent text-white text-xs">
+                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
+                            )}
+                          </Fragment>
+                        ))}
+                      </>
+                    ) : selectedHouseNumber ? (
+                      <>
+                        <div>{t('houseNumber')}</div><div>{selectedHouseNumber}</div>
+                        {selectedHouseAttributes && Object.entries(selectedHouseAttributes).map(([key, value]) => (
+                          <Fragment key={key}>
+                            <div>{t(key)}</div>
+                            <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
+                          </Fragment>
+                        ))}
+                      </>
+                    ) : selectedRasi ? (
+                      <>
+                        <div>{t('name')}</div><div>{t(selectedRasi)}</div>
+                        {selectedRasiAttributes && Object.entries(selectedRasiAttributes).map(([key, value]) => (
+                          <Fragment key={key}>
+                            <div>{t(key)}</div>
+                            <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
+                          </Fragment>
+                        ))}
+                      </>
+                    ) : (
+                      <p className='col-span-2 text-xs'>{t('Click on a Rasi, House, or Planet to see details.')}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </aside>
+          )}
         </main>
         <footer className="bg-gray-800 p-4 shadow-md mt-4">
         </footer>
