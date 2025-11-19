@@ -103,3 +103,11 @@ export function calculatePlanetAttributes(planetId: string, pos: number, isRetro
 
     return attributes;
 }
+
+export function formatDegrees(degrees: number) {
+    const deg = Math.floor(degrees);
+    const minFloat = (degrees - deg) * 60;
+    const min = Math.floor(minFloat);
+    const sec = Math.round((minFloat - min) * 60);
+    return [deg, min, sec].map(v => String(v).padStart(2,'0')).join(':');
+}

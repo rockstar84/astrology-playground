@@ -283,16 +283,6 @@ export default function Home() {
       name: plnt ? plnt.name : planetId,
       location,
     };
-    const isRahu = planetId === 'rahu';
-    const isKetu = planetId === 'ketu';
-
-    if (isRahu || isKetu) {
-      const otherPlanetId = isRahu ? 'ketu' : 'rahu';
-      const seventhHouse = (houseIdx + 6) > 12 ? (houseIdx + 6) - 12 : houseIdx + 6;
-      if (!contents[seventhHouse] || !contents[seventhHouse][cellIdx] || contents[seventhHouse][cellIdx]?.id !== otherPlanetId) {
-        getNewHouseContents(contents, otherPlanetId, seventhHouse, cellIdx, location, true);
-      }
-    }
     return contents;
   }
 

@@ -2,6 +2,7 @@
 
 import { PlanetNatalPosition } from '@/types';
 import { useState } from 'react';
+import { usePlanetCalculator } from '../hooks/usePlanetCalculator';
 
 const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[]) => void }) => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,8 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
     longitude: 0,
     timezoneOffset: 0,
   });
+
+  const { calculatePlanetPositions } = usePlanetCalculator();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -32,8 +35,9 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    /* sample data 
     const plntDetails: PlanetNatalPosition[]  = [
       { id: 'lagna', longitude: 107.161667, isRetro: false },
       { id: 'sun', longitude: 232.108889, isRetro: false },
@@ -44,11 +48,19 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
       { id: 'venus', longitude: 274.622778, isRetro: false },
       { id: 'saturn', longitude: 208.553611, isRetro: false },
       { id: 'rahu', longitude: 32.790556, isRetro: false },
-      { id: 'ketu', longitude: 212.790556, isRetro: false },
-    ];
-
-    console.log(formData);
-    onDetailsSubmit(plntDetails);
+    */
+    // Mock formData
+    const mockFormData = {
+      date: '1984-12-07',
+      time: '15:57:00',
+      latitude: 17.01,
+      longitude: 81.86,
+    };
+    const birthDate = new Date(`${mockFormData.date}T${mockFormData.time}Z`);
+    const planetPositions = await calculatePlanetPositions(birthDate, mockFormData.latitude, mockFormData.longitude);
+    if (planetPositions) {
+      onDetailsSubmit(planetPositions);
+    }
   };
 
   return (

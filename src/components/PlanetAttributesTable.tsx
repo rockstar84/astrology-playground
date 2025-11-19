@@ -1,6 +1,7 @@
 import React from 'react';
 import { PlanetAttributes, PLANETS } from '@/data/planetAttributes';
 import { t, TranslationKey } from '../translations';
+import { formatDegrees } from '../calcUtil';
 
 interface PlanetAttributesTableProps {
   planetAttributes: { [key: string]: PlanetAttributes } | null;
@@ -20,14 +21,15 @@ const PlanetAttributesTable: React.FC<PlanetAttributesTableProps> = ({ planetAtt
         <thead className="bg-gray-700">
           <tr>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Planet')}</th>
-            <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Location')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Sign')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Sign') + ' ' + t('Location')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('House')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Star')}</th>
+            <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Pada')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('StarLord')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('PadaLord')}</th>
             <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Aspect')}</th>
+            <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">{t('Location')}</th>
           </tr>
         </thead>
         <tbody className="bg-gray-800 divide-y divide-gray-700">
@@ -38,14 +40,15 @@ const PlanetAttributesTable: React.FC<PlanetAttributesTableProps> = ({ planetAtt
             return (
               <tr key={planetId} className="hover:bg-gray-700">
                 <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-white">{t(planetId as TranslationKey) + (attrs.retrograde == 'Yes' ? ' (R)' : '')}</td>
-                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.location}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{t(attrs.sign as TranslationKey)}</td>
-                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.relativeLocation}</td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{formatDegrees(attrs.relativeLocation)}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.house}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{t(attrs.star as TranslationKey)}</td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.pada}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{t(attrs.starLord as TranslationKey)}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{t(attrs.padaLord as TranslationKey)}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.aspect.join(', ')}</td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.location.toFixed(2)}°</td>
               </tr>
             );
           })}
