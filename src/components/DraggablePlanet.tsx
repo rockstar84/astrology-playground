@@ -38,7 +38,7 @@ export function DraggablePlanet({ planet, chartId, toggleRetrograde, retrogradeS
       >
         {styling ? planet.name : (
           <span className="text-xs" onMouseDown={() => onPlanetClick && onPlanetClick(planet.id)}>
-            {t(planet.abbr as TranslationKey)}{(retrogradeState ? <sup className='bg-red-400'>Re</sup> : "")}
+            {t(planet.abbr as TranslationKey)}{(retrogradeState ? <span className='text-red-400 text-base'>*</span> : "")}
           </span>
         )}
       </div>
