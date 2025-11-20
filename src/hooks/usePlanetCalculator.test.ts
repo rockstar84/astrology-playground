@@ -7,9 +7,9 @@ global.fetch = jest.fn();
 describe('usePlanetCalculator', () => {
   it('should calculate planet positions correctly', async () => {
     const mockPlanetPositions = [
-      { id: 'sun', longitude: 280.466, isRetro: 'No' },
-      { id: 'moon', longitude: 100.0, isRetro: 'No' },
-      { id: 'lagna', longitude: 120.0, isRetro: 'No' },
+      { id: 'sun', longitude: 280.466, retrograde: 'No' },
+      { id: 'moon', longitude: 100.0, retrograde: 'No' },
+      { id: 'lagna', longitude: 120.0, retrograde: 'No' },
     ];
 
     (fetch as jest.Mock).mockResolvedValue({

@@ -32,14 +32,16 @@ export interface Planet {
   id: PlanetId;
   name: string;
   abbr: string;
-  retrograde: boolean;
   location: number;
+  retrograde: boolean;
+  combust: boolean;
 }
 
 export interface PlanetNatalPosition {
   id: PlanetId;
   longitude: number; // in degrees, 0-360
-  isRetro: boolean;
+  retrograde: boolean;
+  combust: boolean;
 }
 
 export interface BirthDetails {

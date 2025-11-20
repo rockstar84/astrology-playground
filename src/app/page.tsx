@@ -77,8 +77,10 @@ export default function Home() {
         const location = (amshaPlanet.sign * 30) + amshaPlanet.degree;
         const { sign, relativeLocation } = getSignRelativeLocation(location);
         const cellIdx = amshaPlanet.id === 'lagna' ? 1 : 4;
+        const retrograde = calculatedPlanetAttributes?.[amshaPlanet.id]?.retrograde || false;
+        const combust = calculatedPlanetAttributes?.[amshaPlanet.id]?.combust || false;
 
-        newContents = getNewHouseContents(newContents, amshaPlanet.id, sign.sno + 1, cellIdx, relativeLocation, calculatedPlanetAttributes?.[amshaPlanet.id]?.retrograde === 'Yes' || false);
+        newContents = getNewHouseContents(newContents, amshaPlanet.id, sign.sno + 1, cellIdx, relativeLocation, retrograde, combust);
       }
       return { ...prevContents, [chartId]: newContents };
     });
@@ -91,12 +93,12 @@ export default function Home() {
     // Calculate D1 (Rashi) chart attributes
     const calculatedAttributes = {} as { [key in PlanetId]: PlanetAttributes };
     const lagna = natalPlanets.find(p => p.id === 'lagna') || natalPlanets[0];
-    const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.isRetro, -1, 1);
+    const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.retrograde, false, -1, 1);
     calculatedAttributes[lagna.id] = attributes;
     const lagnaHseNo = attributes.house || 1;
     for (const p of natalPlanets) {
       if (p.id === 'lagna') continue;
-      calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.isRetro, -1, lagnaHseNo);
+      calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.retrograde, p.combust, -1, lagnaHseNo);
     }
     setCalculatedPlanetAttributes(calculatedAttributes);
 
@@ -142,7 +144,7 @@ export default function Home() {
     setEditLocation(false);
     setHouseContents(prevContents => {
       let newContents = !prevContents[selectedChartId] ? {} : { ...prevContents[selectedChartId] };
-      newContents = getNewHouseContents(newContents, selectedPlanetId, sign.sno + 1, 3, relativeLocation, newAttributes.retrograde === 'Yes');
+      newContents = getNewHouseContents(newContents, selectedPlanetId, sign.sno + 1, 3, relativeLocation, newAttributes.retrograde || false, newAttributes.combust || false);
       return { ...prevContents, [selectedChartId]: newContents };
     });
   };
@@ -176,7 +178,7 @@ export default function Home() {
     setSelectedPlanetId(planetId);
     setSelectedChartId(chartId);
     setSelectedPlanetData(planet);
-    const attributes = calculatePlanetAttributes(planetId, planet.location, planet.retrograde, houseNumber);
+    const attributes = calculatePlanetAttributes(planetId, planet.location, planet.retrograde, planet.combust, houseNumber);
     setSelectedPlanetAttributes(attributes);
     setEditLocation(false);
   };
@@ -251,12 +253,12 @@ export default function Home() {
     // For planets
     setHouseContents(prevContents => {
       let newContents = !prevContents[chartId] ? {} : { ...prevContents[chartId] };
-      newContents = getNewHouseContents(newContents, planetId, houseIndex, cellIdx, location, retrogradeState[planetId] || false);
+      newContents = getNewHouseContents(newContents, planetId, houseIndex, cellIdx, location, retrogradeState[planetId] || false, false);
       return { ...prevContents, [chartId]: newContents };
     });
   };
 
-  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: PlanetId, houseIdx: number, cellIdx: number, location: number, isRetro: boolean) => {
+  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: PlanetId, houseIdx: number, cellIdx: number, location: number, retrograde: boolean, combust: boolean) => {
     // Remove planet from its previous position
     for (const houseKey in contents) {
       contents[houseKey] = contents[houseKey].map(p => (p?.id === planetId ? null : p));
@@ -278,10 +280,11 @@ export default function Home() {
     const plnt = PLANETS.find(p => p.id === planetId);
     contents[houseIdx][cellIdx] = {
       id: planetId,
-      retrograde: isRetro,
       abbr: plnt ? plnt.abbr : planetId,
       name: plnt ? plnt.name : planetId,
       location,
+      retrograde,
+      combust,
     };
     return contents;
   }

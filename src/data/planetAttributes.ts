@@ -22,10 +22,11 @@ export interface PlanetAttributesBase {
 }
 
 export interface PlanetAttributes extends PlanetAttributesBase {
-  retrograde?: string;
   sign?: string;
-  house?: number;
   location: number;
+  retrograde?: boolean;
+  combust?: boolean;
+  house?: number;
   relativeLocation: number;
   star?: string;
   pada?: number;

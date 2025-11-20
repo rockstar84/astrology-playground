@@ -39,7 +39,7 @@ const PlanetAttributesTable: React.FC<PlanetAttributesTableProps> = ({ planetAtt
 
             return (
               <tr key={planetId} className="hover:bg-gray-700">
-                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-white">{t(planetId as TranslationKey) + (attrs.retrograde == 'Yes' ? ' (R)' : '')}</td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-white">{t(planetId as TranslationKey) + (attrs.retrograde ? '*' : '') + (attrs.combust ? '^' : '')}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{t(attrs.sign as TranslationKey)}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{formatDegrees(attrs.relativeLocation)}</td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-300">{attrs.house}</td>

@@ -69,17 +69,17 @@ describe('calcUtil', () => {
 
   describe('calculatePlanetAttributes', () => {
     it('should calculate attributes for Sun in Aries', () => {
-      const attributes = calculatePlanetAttributes('sun', 15, false, 1, 1);
+      const attributes = calculatePlanetAttributes('sun', 15, false, false, 1, 1);
       expect(attributes.sign).toBe('aries');
       expect(attributes.house).toBe(1);
       expect(attributes.star).toBe('bharani');
       expect(attributes.pada).toBe(1);
-      expect(attributes.retrograde).toBe('No');
+      expect(attributes.retrograde).toBe(false);
     });
 
     it('should calculate attributes for a retrograde planet', () => {
-      const attributes = calculatePlanetAttributes('saturn', 208.55, true, 10, 4);
-      expect(attributes.retrograde).toBe('Yes');
+      const attributes = calculatePlanetAttributes('saturn', 208.55, true, false, 0, 10);
+      expect(attributes.retrograde).toBe(true);
       expect(attributes.sign).toBe('libra');
       expect(attributes.house).toBe(10);
     });
@@ -88,8 +88,18 @@ describe('calcUtil', () => {
       // Planet in Scorpio (210-240), Lagna in Cancer (90-120)
       // Scorpio is the 8th sign, Cancer is the 4th sign.
       // (8 - 4 + 12) % 12 + 1 = 5th house
-      const attributes = calculatePlanetAttributes('mars', 230, false, 0, 4);
+      const attributes = calculatePlanetAttributes('mars', 230, false, false, 0, 4);
       expect(attributes.house).toBe(5);
+    });
+
+    it('should set combust to true when a planet is combust', () => {
+      const attributes = calculatePlanetAttributes('mercury', 20, false, true, 1, 1);
+      expect(attributes.combust).toBe(true);
+    });
+
+    it('should set combust to false when a planet is not combust', () => {
+      const attributes = calculatePlanetAttributes('jupiter', 150, false, false, 5, 1);
+      expect(attributes.combust).toBe(false);
     });
   });
 });

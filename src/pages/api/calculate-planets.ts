@@ -1,4 +1,3 @@
-
 import type { NextApiRequest, NextApiResponse } from 'next';
 import swisseph from 'swisseph-v2';
 import { PlanetNatalPosition, PlanetId } from '../../types';
@@ -13,6 +12,14 @@ const PLANETS_TO_CALCULATE: { id: PlanetId, seId: number }[] = [
   { id: 'saturn', seId: swisseph.SE_SATURN },
   { id: 'rahu', seId: swisseph.SE_MEAN_NODE },
 ];
+
+const COMBUST_DEGS: { [key in PlanetId]?: number } = {
+      mercury: 14,
+      venus: 10,
+      mars: 17,
+      jupiter: 11,
+      saturn: 15,
+    };
 
 export default function handler(
   req: NextApiRequest,
@@ -55,25 +62,36 @@ export default function handler(
       SEMO stands for SE (Swiss Ephemeris) + MO (Moon Osculating).
       These files store osculating lunar apogee and perigee data, which are essential for precise lunar position calculations in astrology.
     */
-    swisseph.swe_set_ephe_path('public/ephe1');
+    swisseph.swe_set_ephe_path('public/ephe');
     swisseph.swe_set_sid_mode(swisseph.SE_SIDM_LAHIRI, 0, 0);
 
     console.log(`Calculating planet positions for JD: ${julianDay}, Latitude: ${latitude}, Longitude: ${longitude}`);
 
     const planetPositions: PlanetNatalPosition[] = [];
+    // @ts-expect-error: swisseph typing issue
     const lagna = swisseph.swe_houses_ex(julianDay, swisseph.SEFLG_SIDEREAL, latitude, longitude, 'P').ascendant;
     if (lagna.error) {
       throw new Error('Error calculating Lagna: ' + lagna.error);
     }
-    planetPositions.push({ id: 'lagna', longitude: lagna, isRetro: false });
+    planetPositions.push({ id: 'lagna', longitude: lagna, retrograde: false, combust: false });
+    let sunLongitude;
 
     PLANETS_TO_CALCULATE.forEach(planet => {
-      const { longitude, longitudeSpeed, ..._ } = swisseph.swe_calc_ut(julianDay, planet.seId, swisseph.SEFLG_SPEED | swisseph.SEFLG_SIDEREAL);
-      planetPositions.push({ id: planet.id, longitude, isRetro: longitudeSpeed < 0 });
+      // @ts-expect-error: swisseph typing issue
+      const { longitude, longitudeSpeed } = swisseph.swe_calc_ut(julianDay, planet.seId, swisseph.SEFLG_SPEED | swisseph.SEFLG_SIDEREAL);
+      const plntPos = { id: planet.id, longitude, retrograde: longitudeSpeed < 0, combust: false };
+      if (planet.id === 'sun') {
+        sunLongitude = longitude;
+      }
       if (planet.id === 'rahu') {
         // For Ketu, it's 180 degrees opposite to Rahu
-        planetPositions.push({ id: 'ketu', longitude: (longitude + 180) % 360, isRetro: true});
+        planetPositions.push({ id: 'ketu', longitude: (longitude + 180) % 360, retrograde: true, combust: false });
       }
+      // if planet is one of cumbustible planets, calculate combust status
+      if (COMBUST_DEGS[planet.id]) {
+        plntPos.combust = isCombust(planet.id, longitude, sunLongitude!);
+      }
+      planetPositions.push(plntPos);
     });
 
     console.log(planetPositions);
@@ -83,34 +101,12 @@ export default function handler(
   }
 }
 
-function getPlanet(date: Date, planet: number): any {
-  const julianDate = toJulianUTCDate(date);
-  const flags = swisseph.SEFLG_SPEED;
-  const planetData = swisseph.swe_calc_ut(julianDate, planet, flags);
-  return planetData;
-}
-
-function toJulianUTCDate(date: Date) {
-  const julianDay = swisseph.swe_utc_to_jd(
-    date.getUTCFullYear(),
-    date.getUTCMonth() + 1,
-    date.getUTCDate(),
-    date.getUTCHours(),
-    date.getUTCMinutes(),
-    0,
-    swisseph.SE_GREG_CAL
-  );
-
-  let jdUT: any;
-  if ('julianDayUT' in julianDay) {
-    jdUT = julianDay.julianDayUT;
-  } else if ('error' in julianDay) {
-    // Handle the error case
-    jdUT = julianDay.error;
+const isCombust = (planetid: PlanetId, planetLongitude: number, sunLongitude: number): boolean => {
+  const orb = COMBUST_DEGS[planetid];
+  if (!orb) {
+    return false;
   }
-  return jdUT;
-}
-
-function toGregorianUTCDate(julianDate: number): any {
-  return swisseph.swe_jdut1_to_utc(julianDate, swisseph.SE_GREG_CAL);
-}
+  const diff = Math.abs(planetLongitude - sunLongitude);
+  const distance = Math.min(diff, 360 - diff);
+  return distance <= orb;
+};

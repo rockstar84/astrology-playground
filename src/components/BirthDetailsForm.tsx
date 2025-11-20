@@ -39,15 +39,15 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
     e.preventDefault();
     /* sample data 
     const plntDetails: PlanetNatalPosition[]  = [
-      { id: 'lagna', longitude: 107.161667, isRetro: false },
-      { id: 'sun', longitude: 232.108889, isRetro: false },
-      { id: 'moon', longitude: 42.900278, isRetro: false },
-      { id: 'mars', longitude: 292.915556, isRetro: false },
-      { id: 'mercury', longitude: 246.490833, isRetro: true },
-      { id: 'jupiter', longitude: 262.357222, isRetro: false },
-      { id: 'venus', longitude: 274.622778, isRetro: false },
-      { id: 'saturn', longitude: 208.553611, isRetro: false },
-      { id: 'rahu', longitude: 32.790556, isRetro: false },
+      { id: 'lagna', longitude: 107.161667, retrograde: false },
+      { id: 'sun', longitude: 232.108889, retrograde: false },
+      { id: 'moon', longitude: 42.900278, retrograde: false },
+      { id: 'mars', longitude: 292.915556, retrograde: false },
+      { id: 'mercury', longitude: 246.490833, retrograde: true },
+      { id: 'jupiter', longitude: 262.357222, retrograde: false },
+      { id: 'venus', longitude: 274.622778, retrograde: false },
+      { id: 'saturn', longitude: 208.553611, retrograde: false },
+      { id: 'rahu', longitude: 32.790556, retrograde: false },
     */
     // Mock formData
     const mockFormData = {

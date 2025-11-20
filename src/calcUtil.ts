@@ -62,21 +62,17 @@ export function normalizeDegrees(degrees: number) {
  * Calculates the detailed attributes of a planet based on its position, retrograde status, and house.
  *
  * @param {string} planetId The ID of the planet (e.g., 'sun', 'moon').
- * @param {number} pos The celestial longitude of the planet in degrees (0 to 360).
- * @param {boolean} isRetro Whether the planet is in retrograde motion.
+ * @param {number} location The celestial longitude of the planet in degrees (0 to 360).
+ * @param {boolean} retrograde Whether the planet is in retrograde motion.
  * @param {number} house The house number (1 to 12) where the planet is located. If less than 1, it will be calculated based on lagna.
  * @param {number} lagna The ascendant sign number (1 to 12). Default is 1 (Aries).
  * @returns {PlanetAttributes} An object containing the calculated attributes of the planet.
  */
-export function calculatePlanetAttributes(planetId: string, pos: number, isRetro: boolean, house: number, lagna: number = 1): PlanetAttributes {
-    const { sign, relativeLocation } = getSignRelativeLocation(pos);
-    const star = getStarAndPada(pos);
+export function calculatePlanetAttributes(planetId: string, location: number, retrograde: boolean, combust: boolean, house: number, lagna: number = 1): PlanetAttributes {
+    const { sign, relativeLocation } = getSignRelativeLocation(location);
+    const star = getStarAndPada(location);
 
-    const attributes: PlanetAttributes = { ...planetAttributes[planetId], location: 0, relativeLocation: 0 };
-    attributes.retrograde = isRetro ? "Yes" : "No";
-    attributes.sign = sign.id;
-    attributes.location = pos;
-    attributes.relativeLocation = relativeLocation;
+    const attributes: PlanetAttributes = { ...planetAttributes[planetId], sign: sign.id, location, relativeLocation, retrograde, combust };
 
     if (house < 1) {
         const signIdx = SIGNS.findIndex(s => s.id === sign.id) + 1;
