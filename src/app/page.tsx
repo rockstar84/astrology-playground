@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
 import { t as t1, languages } from '../translations';
@@ -16,6 +16,8 @@ import { starAttributes } from '@/data/starAttributes';
 import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/calcUtil';
 import { AmshaChartUtil, AMSHAS } from '../AmshaChartUtil';
 import { Planet, BirthDetails, PlanetNatalPosition, PlanetId } from '../types';
+import { usePlanetCalculator } from '@/hooks/usePlanetCalculator';
+import TransitForm from '@/components/TransitForm';
 
 
 
@@ -42,6 +44,24 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<'planets' | 'details'>('planets');
   const [chartAmshas, setChartAmshas] = useState<{ [key: string]: number }>({ "CHRT001": 1, "CHRT002": 9 });
   const [natalBirthDetails, setNatalBirthDetails] = useState<BirthDetails | null>(null);
+  const [transitBirthDetails, setTransitBirthDetails] = useState<BirthDetails | null>(null);
+  const [transitDateTime, setTransitDateTime] = useState<Date>(new Date());
+  const [birthLocation, setBirthLocation] = useState<{ latitude: number, longitude: number } | null>(null);
+  const { calculatePlanetPositions, isCalculating, error } = usePlanetCalculator();
+
+  useEffect(() => {
+    handleTransitCalculation();
+  }, [transitDateTime, natalBirthDetails]);
+
+  const handleTransitCalculation = async () => {
+    if (!birthLocation) return;
+    const transitPlanets = await calculatePlanetPositions(transitDateTime, birthLocation.latitude, birthLocation.longitude);
+    if (transitPlanets) {
+      const newTransitBirthDetails: BirthDetails = { planets: transitPlanets };
+      setTransitBirthDetails(newTransitBirthDetails);
+      handleAmshaChange("CHRT003", 1, newTransitBirthDetails);
+    }
+  };
 
   // This method is hack to trigger re-rendering with updated translations
   // Need to check if this works in production build as well
@@ -86,9 +106,10 @@ export default function Home() {
     });
   };
 
-  const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[]) => {
+  const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number) => {
     const newNatalBirthDetails: BirthDetails = { planets: natalPlanets };
     setNatalBirthDetails(newNatalBirthDetails);
+    setBirthLocation({ latitude, longitude });
 
     // Calculate D1 (Rashi) chart attributes
     const calculatedAttributes = {} as { [key in PlanetId]: PlanetAttributes };
@@ -193,6 +214,7 @@ export default function Home() {
     setSelectedPlanetId(null);
     setSelectedPlanetAttributes(null);
     setNatalBirthDetails(null);
+    setTransitBirthDetails(null);
     setChartAmshas({ "CHRT001": 1, "CHRT002": 9 });
   };
 
@@ -362,6 +384,24 @@ export default function Home() {
                   handleRasiClick={handleRasiClick}
                   handleHouseClick={handleHouseClick}
                   handlePlanetClick={handlePlanetClick}
+                />
+              </div>
+              <div>
+                <TransitForm transitDateTime={transitDateTime} setTransitDateTime={setTransitDateTime} />
+                <SouthernChart
+                  id="CHRT003"
+                  lagnaHouse={lagnaHouse["CHRT003"] || null}
+                  houseContents={houseContents["CHRT003"] || {}}
+                  toggleRetrograde={toggleRetrograde}
+                  handleRasiClick={handleRasiClick}
+                  handleHouseClick={handleHouseClick}
+                  handlePlanetClick={handlePlanetClick}
+                  chartData={{
+                    name: 'Transit Chart',
+                    date: transitDateTime.toLocaleDateString(),
+                    time: transitDateTime.toLocaleTimeString(),
+                    location: birthLocation ? `Lat: ${birthLocation.latitude.toFixed(2)}, Lon: ${birthLocation.longitude.toFixed(2)}` : ''
+                  }}
                 />
               </div>
             </div>

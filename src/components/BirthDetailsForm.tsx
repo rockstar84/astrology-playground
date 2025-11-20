@@ -4,7 +4,7 @@ import { PlanetNatalPosition } from '@/types';
 import { useState } from 'react';
 import { usePlanetCalculator } from '../hooks/usePlanetCalculator';
 
-const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[]) => void }) => {
+const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number) => void }) => {
   const [formData, setFormData] = useState({
     name: '',
     gender: 'male',
@@ -59,7 +59,7 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
     const birthDate = new Date(`${mockFormData.date}T${mockFormData.time}Z`);
     const planetPositions = await calculatePlanetPositions(birthDate, mockFormData.latitude, mockFormData.longitude);
     if (planetPositions) {
-      onDetailsSubmit(planetPositions);
+      onDetailsSubmit(planetPositions, mockFormData.latitude, mockFormData.longitude);
     }
   };
 
