@@ -1,16 +1,16 @@
 import type { PlanetId } from "@/types";
 
 export const PLANETS = [
-    { id: 'lagna', name: 'Lagna', abbr: 'La' },
-    { id: 'sun', name: 'Sun', abbr: 'Su' },
-    { id: 'moon', name: 'Moon', abbr: 'Mo' },
-    { id: 'mars', name: 'Mars', abbr: 'Ma', canRetrograde: true },
-    { id: 'mercury', name: 'Mercury', abbr: 'Me', canRetrograde: true },
-    { id: 'jupiter', name: 'Jupiter', abbr: 'Ju', canRetrograde: true },
-    { id: 'venus', name: 'Venus', abbr: 'Ve', canRetrograde: true },
-    { id: 'saturn', name: 'Saturn', abbr: 'Sa', canRetrograde: true },
-    { id: 'rahu', name: 'Rahu', abbr: 'Ra' },
-    { id: 'ketu', name: 'Ketu', abbr: 'Ke' },
+    { id: 'lagna', name: 'Lagna', abbr: 'La', icon: '★' },
+    { id: 'sun', name: 'Sun', abbr: 'Su', icon: '☉' },
+    { id: 'moon', name: 'Moon', abbr: 'Mo', icon: '☽' },
+    { id: 'mars', name: 'Mars', abbr: 'Ma', icon: '♂', canRetrograde: true },
+    { id: 'mercury', name: 'Mercury', abbr: 'Me', icon: '☿', canRetrograde: true },
+    { id: 'jupiter', name: 'Jupiter', abbr: 'Ju', icon: '♃', canRetrograde: true },
+    { id: 'venus', name: 'Venus', abbr: 'Ve', icon: '♀', canRetrograde: true },
+    { id: 'saturn', name: 'Saturn', abbr: 'Sa', icon: '♄', canRetrograde: true },
+    { id: 'rahu', name: 'Rahu', abbr: 'Ra', icon: '☊' },
+    { id: 'ketu', name: 'Ketu', abbr: 'Ke', icon: '☋' },
 ];
 
 export interface PlanetAttributesBase {

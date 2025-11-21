@@ -46,6 +46,7 @@ export interface PlanetNatalPosition {
 
 export interface BirthDetails {
   planets: PlanetNatalPosition[];
+  birthDate?: Date;
   // Add other birth details as needed, e.g., ascendant, house cusps, etc.
 }
 

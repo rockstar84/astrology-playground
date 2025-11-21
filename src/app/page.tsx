@@ -13,13 +13,13 @@ import { RasiAttributes, rasiAttributes } from '@/data/rasiAttributes';
 import { HouseAttributes, houseAttributes } from '@/data/houseAttributes';
 import { planetAttributes, PlanetAttributes, PLANETS } from '@/data/planetAttributes';
 import { starAttributes } from '@/data/starAttributes';
-import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/calcUtil';
-import { AmshaChartUtil, AMSHAS } from '../AmshaChartUtil';
+import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/util/calcUtil';
+import { AmshaChartUtil, AMSHAS } from '@/util/AmshaChartUtil';
 import { Planet, BirthDetails, PlanetNatalPosition, PlanetId } from '../types';
 import { usePlanetCalculator } from '@/hooks/usePlanetCalculator';
 import TransitForm from '@/components/TransitForm';
-
-
+import { DashaPeriod, calculateVimsottariDasha } from '@/util/VimsottariDashaUtil';
+import VimsottariDasha from '@/components/VimsottariDasha';
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
@@ -43,15 +43,25 @@ export default function Home() {
   const [isPlanetsPanelOpen, setIsPlanetsPanelOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'planets' | 'details'>('planets');
   const [chartAmshas, setChartAmshas] = useState<{ [key: string]: number }>({ "CHRT001": 1, "CHRT002": 9 });
-  const [natalBirthDetails, setNatalBirthDetails] = useState<BirthDetails | null>(null);
+  const [birthDetails, setBirthDetails] = useState<BirthDetails | null>(null);
   const [transitBirthDetails, setTransitBirthDetails] = useState<BirthDetails | null>(null);
   const [transitDateTime, setTransitDateTime] = useState<Date>(new Date());
   const [birthLocation, setBirthLocation] = useState<{ latitude: number, longitude: number } | null>(null);
   const { calculatePlanetPositions, isCalculating, error } = usePlanetCalculator();
+  const [vimsottariDasha, setVimsottariDasha] = useState<DashaPeriod[] | null>(null);
 
   useEffect(() => {
     handleTransitCalculation();
-  }, [transitDateTime, natalBirthDetails]);
+  }, [transitDateTime, birthDetails]);
+
+  const handleVimsottariDasha = () => {
+    if (!birthDetails || !birthDetails.birthDate) return;
+    const moonPosition = birthDetails.planets.find(p => p.id === 'moon');
+    if (moonPosition) {
+      const dasha = calculateVimsottariDasha(moonPosition, birthDetails.birthDate);
+      setVimsottariDasha(dasha);
+    }
+  };
 
   const handleTransitCalculation = async () => {
     if (!birthLocation) return;
@@ -67,7 +77,7 @@ export default function Home() {
   // Need to check if this works in production build as well
   const t = (key: TranslationKey | string) => {
     if (key == "Astrology Playground") console.log("Rendering page in ", selectedLanguage);
-    return t1(key);
+    return t1(key as TranslationKey);
   };
 
   const handleAmshaChange = (chartId: string, amshaNumber: number, birthDetails: BirthDetails | null) => {
@@ -106,9 +116,9 @@ export default function Home() {
     });
   };
 
-  const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number) => {
-    const newNatalBirthDetails: BirthDetails = { planets: natalPlanets };
-    setNatalBirthDetails(newNatalBirthDetails);
+  const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number, birthDate: Date) => {
+    const newBirthDetails: BirthDetails = { planets: natalPlanets, birthDate };
+    setBirthDetails(newBirthDetails);
     setBirthLocation({ latitude, longitude });
 
     // Calculate D1 (Rashi) chart attributes
@@ -124,8 +134,8 @@ export default function Home() {
     setCalculatedPlanetAttributes(calculatedAttributes);
 
     // Set up D1 and D9 charts
-    handleAmshaChange("CHRT001", 1, newNatalBirthDetails);
-    handleAmshaChange("CHRT002", 9, newNatalBirthDetails);
+    handleAmshaChange("CHRT001", 1, newBirthDetails);
+    handleAmshaChange("CHRT002", 9, newBirthDetails);
 
     setShowBirthDetailsForm(false); // Optionally hide the form after submission
   };
@@ -213,7 +223,7 @@ export default function Home() {
     setSelectedHouseAttributes(null);
     setSelectedPlanetId(null);
     setSelectedPlanetAttributes(null);
-    setNatalBirthDetails(null);
+    setBirthDetails(null);
     setTransitBirthDetails(null);
     setChartAmshas({ "CHRT001": 1, "CHRT002": 9 });
   };
@@ -330,6 +340,8 @@ export default function Home() {
               <div className="flex space-x-2">
                 <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
                 <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planet Positions')}</button>
+                <button onClick={handleVimsottariDasha} className={`py-2 px-4 rounded ${vimsottariDasha ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
+
                 <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Signs')}</button>
                 <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Houses')}</button>
                 <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
@@ -346,7 +358,7 @@ export default function Home() {
                 <div className="flex justify-center mb-2">
                   <select
                     value={chartAmshas["CHRT001"]}
-                    onChange={(e) => handleAmshaChange("CHRT001", parseInt(e.target.value), natalBirthDetails)}
+                    onChange={(e) => handleAmshaChange("CHRT001", parseInt(e.target.value), birthDetails)}
                     className="bg-gray-700 text-white p-1 rounded"
                   >
                     {AMSHAS.map(amsha => (
@@ -368,7 +380,7 @@ export default function Home() {
                 <div className="flex justify-center mb-2">
                   <select
                     value={chartAmshas["CHRT002"]}
-                    onChange={(e) => handleAmshaChange("CHRT002", parseInt(e.target.value), natalBirthDetails)}
+                    onChange={(e) => handleAmshaChange("CHRT002", parseInt(e.target.value), birthDetails)}
                     className="bg-gray-700 text-white p-1 rounded"
                   >
                     {AMSHAS.map(amsha => (
@@ -406,6 +418,7 @@ export default function Home() {
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
+            {vimsottariDasha && <VimsottariDasha dashaPeriods={vimsottariDasha} />}
           </section>
           {isPlanetsPanelOpen && (
             <aside className="w-1/4 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">

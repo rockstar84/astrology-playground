@@ -1,5 +1,5 @@
 import { AmshaChartUtil, AMSHAS } from './AmshaChartUtil';
-import { BirthDetails, PlanetNatalPosition, SignType, SignNature } from './types';
+import { BirthDetails, PlanetNatalPosition, SignType, SignNature } from '@/types';
 
 describe('AmshaChartUtil', () => {
   // Helper to create a mock BirthDetails object

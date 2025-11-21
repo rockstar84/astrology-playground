@@ -78,7 +78,7 @@ const TransitForm = ({ transitDateTime, setTransitDateTime }: TransitFormProps) 
         onBlur={handleBlur}
         step="1"
         style={{ colorScheme: 'dark' }}
-        className="bg-gray-700 rounded-md px-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="bg-gray-700 rounded-md px-2 text-xs text-white w-25 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <div>
         <button

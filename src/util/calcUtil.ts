@@ -1,6 +1,6 @@
-import { starAttributes } from './data/starAttributes';
-import { SIGNS } from './data/rasiAttributes';
-import { planetAttributes, PlanetAttributes } from './data/planetAttributes';
+import { starAttributes } from '@/data/starAttributes';
+import { SIGNS } from '@/data/rasiAttributes';
+import { planetAttributes, PlanetAttributes } from '@/data/planetAttributes';
 
 const stars = Object.keys(starAttributes);
 

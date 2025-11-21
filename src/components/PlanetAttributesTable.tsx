@@ -1,7 +1,7 @@
 import React from 'react';
 import { PlanetAttributes, PLANETS } from '@/data/planetAttributes';
 import { t, TranslationKey } from '../translations';
-import { formatDegrees } from '../calcUtil';
+import { formatDegrees } from '@/util/calcUtil';
 
 interface PlanetAttributesTableProps {
   planetAttributes: { [key: string]: PlanetAttributes } | null;

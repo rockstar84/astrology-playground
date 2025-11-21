@@ -4,11 +4,11 @@ import { PlanetNatalPosition } from '@/types';
 import { useState } from 'react';
 import { usePlanetCalculator } from '../hooks/usePlanetCalculator';
 
-const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number) => void }) => {
+const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number, birthDate: Date) => void }) => {
   const [formData, setFormData] = useState({
     name: '',
     gender: 'male',
-    date: '',
+    date: '1984-12-07',
     time: '',
     daylightSaving: false,
     place: '',
@@ -37,18 +37,6 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    /* sample data 
-    const plntDetails: PlanetNatalPosition[]  = [
-      { id: 'lagna', longitude: 107.161667, retrograde: false },
-      { id: 'sun', longitude: 232.108889, retrograde: false },
-      { id: 'moon', longitude: 42.900278, retrograde: false },
-      { id: 'mars', longitude: 292.915556, retrograde: false },
-      { id: 'mercury', longitude: 246.490833, retrograde: true },
-      { id: 'jupiter', longitude: 262.357222, retrograde: false },
-      { id: 'venus', longitude: 274.622778, retrograde: false },
-      { id: 'saturn', longitude: 208.553611, retrograde: false },
-      { id: 'rahu', longitude: 32.790556, retrograde: false },
-    */
     // Mock formData
     const mockFormData = {
       date: '1984-12-07',
@@ -59,8 +47,13 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
     const birthDate = new Date(`${mockFormData.date}T${mockFormData.time}Z`);
     const planetPositions = await calculatePlanetPositions(birthDate, mockFormData.latitude, mockFormData.longitude);
     if (planetPositions) {
-      onDetailsSubmit(planetPositions, mockFormData.latitude, mockFormData.longitude);
+      onDetailsSubmit(planetPositions, mockFormData.latitude, mockFormData.longitude, birthDate);
     }
+    // const birthDate = new Date(`${formData.date}T${formData.time}Z`);
+    // const planetPositions = await calculatePlanetPositions(birthDate, formData.latitude, formData.longitude);
+    // if (planetPositions) {
+    //   onDetailsSubmit(planetPositions, formData.latitude, formData.longitude, birthDate);
+    // }
   };
 
   return (

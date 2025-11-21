@@ -30,7 +30,7 @@ interface DroppableHouseProps {
   chartId: string;
   houseNumber: number | null;
   sign: { id: string, name: string; abbr: string, sno: number };
-  planets: ({ id: PlanetId, name: string, abbr: string, retrograde: boolean, location: number } | null)[];
+  planets: (Planet | null)[];
   toggleRetrograde: (planetId: string) => void;
   onRasiClick: (rasiName: string) => void;
   onHouseClick: (houseNumber: number) => void;

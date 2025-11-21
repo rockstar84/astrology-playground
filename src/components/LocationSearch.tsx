@@ -1,11 +1,16 @@
 import { useRef } from "react";
 import { Autocomplete } from "@react-google-maps/api";
 
-const LocationSearch = ({updateLocation}) => {
-  const autocompleteRef = useRef(null);
+interface LocationSearchProps {
+  updateLocation: (location: { location: string; utc_offset_minutes: number; lat: number; lng: number }) => void;
+}
+
+const LocationSearch: React.FC<LocationSearchProps> = ({updateLocation}) => {
+  const autocompleteRef = useRef<Autocomplete | null>(null);
 
   const onPlaceChanged = () => {
     if (autocompleteRef.current !== null) {
+      // @ts-ignore
       const place = autocompleteRef.current.getPlace();
       if (place.geometry) {
         const lat = place.geometry.location.lat();
@@ -15,9 +20,13 @@ const LocationSearch = ({updateLocation}) => {
     }
   };
 
+  const onLoadEvent = (autocomplete: any): void => {
+    autocompleteRef.current = autocomplete;
+  }
+
   return (
     <div>
-      <Autocomplete onLoad={(self) => (autocompleteRef.current = self)} onPlaceChanged={onPlaceChanged}>
+      <Autocomplete onLoad={self => onLoadEvent(self)} onPlaceChanged={onPlaceChanged}>
         <input
           type="text"
           placeholder="Search location"

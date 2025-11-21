@@ -14,6 +14,7 @@ export const SIGNS = [
 ];
 
 export interface RasiAttributes {
+  rulingPlanet: string;
   gender: string;
   modality: string;
   element: string;
@@ -26,6 +27,7 @@ export interface RasiAttributes {
 
 export const rasiAttributes: { [key: string]: RasiAttributes } = {
   "aries": {
+    "rulingPlanet": "Mars",
     "gender": "Male",
     "modality": "Movable",
     "element": "Fire",
@@ -42,6 +44,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "taurus": {
+    "rulingPlanet": "Venus",
     "gender": "Female",
     "modality": "Fixed",
     "element": "Earth",
@@ -57,6 +60,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "gemini": {
+    "rulingPlanet": "Mercury",
     "gender": "Male",
     "modality": "Dual",
     "element": "Air",
@@ -74,6 +78,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "cancer": {
+    "rulingPlanet": "Moon",
     "gender": "Female",
     "modality": "Movable",
     "element": "Water",
@@ -88,6 +93,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "leo": {
+    "rulingPlanet": "Sun",
     "gender": "Male",
     "modality": "Fixed",
     "element": "Fire",
@@ -103,6 +109,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "virgo": {
+    "rulingPlanet": "Mercury",
     "gender": "Female",
     "modality": "Dual",
     "element": "Earth",
@@ -118,6 +125,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "libra": {
+    "rulingPlanet": "Venus",
     "gender": "Male",
     "modality": "Movable",
     "element": "Air",
@@ -133,6 +141,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "scorpio": {
+    "rulingPlanet": "Mars",
     "gender": "Female",
     "modality": "Fixed",
     "element": "Water",
@@ -147,6 +156,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "sagittarius": {
+    "rulingPlanet": "Jupiter",
     "gender": "Male",
     "modality": "Dual",
     "element": "Fire",
@@ -162,6 +172,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "capricorn": {
+    "rulingPlanet": "Saturn",
     "gender": "Female",
     "modality": "Movable",
     "element": "Earth",
@@ -174,6 +185,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "aquarius": {
+    "rulingPlanet": "Saturn",
     "gender": "Male",
     "modality": "Fixed",
     "element": "Air",
@@ -188,6 +200,7 @@ export const rasiAttributes: { [key: string]: RasiAttributes } = {
     ]
   },
   "pisces": {
+    "rulingPlanet": "Jupiter",
     "gender": "Female",
     "modality": "Dual",
     "element": "Water",

@@ -5,7 +5,7 @@ import {
   AmshaChart,
   SignType,
   SignNature,
-} from './types';
+} from '@/types';
 
 export const AMSHAS = [
   { number: 1, abbr: "D1", represents: "Lagna" },
