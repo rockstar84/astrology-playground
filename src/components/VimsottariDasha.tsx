@@ -10,9 +10,10 @@ import './VimsottariDasha.css';
 
 interface VimsottariDashaProps {
   dashaPeriods: DashaPeriod[];
+  birthDate: Date;
 }
 
-const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods }) => {
+const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDate }) => {
   const [currentDashaIndex, setCurrentDashaIndex] = useState(0);
 
   if (!dashaPeriods || dashaPeriods.length === 0) {
@@ -30,13 +31,12 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods }) => {
   };
 
   const currentDasha = dashaPeriods[currentDashaIndex];
-  const alanLeoNumber = calculateAlanLeoAnalysis(currentDasha.planet);
+  const { analysis1, analysis2 } = calculateAlanLeoAnalysis(currentDasha.planet);
   const planetInfo = PLANETS.find(p => p.name === currentDasha.planet);
-
   const dashaDurationYears = Math.round(((currentDasha.end.getTime() - currentDasha.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25)) * 100) / 100;
 
   return (
-    <div className="vimsottari-dasha-container bg-gray-900 text-white p-4 rounded-lg shadow-lg">
+    <div className="vimsottari-dasha-container bg-gray-800/50 backdrop-blur-sm p-4 rounded-lg shadow-lg border border-gray-700 mt-8">
       <div className="flex items-center justify-between mb-4">
         <button onClick={handlePrevDasha} className="arrow-button">‹</button>
         <div className="flex items-center">
@@ -44,19 +44,24 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods }) => {
           <div className="text-center">
             <h3 className="text-2xl font-bold">{t(currentDasha.planet)} Maha Dasha</h3>
             <p className="text-lg">{dashaDurationYears} Years</p>
-            <p className={`text-2xl font-bold ${alanLeoNumber >= 0 ? 'text-green-500' : 'text-red-500'}`}>{alanLeoNumber}</p>
+            <div className="flex justify-center">
+              <p className={`text-2xl font-bold ${analysis1 >= 0 ? 'text-green-400' : 'text-red-400'}`}>{analysis1}</p>
+              <p className="text-2xl font-bold mx-2">|</p>
+              <p className={`text-2xl font-bold ${analysis2 >= 0 ? 'text-green-400' : 'text-red-400'}`}>{analysis2}</p>
+            </div>
           </div>
         </div>
         <button onClick={handleNextDasha} className="arrow-button">›</button>
       </div>
 
-      <div className="sub-dasha-strip">
+      <div className="sub-dasha-strip mb-4 bg-gray-700">
         {currentDasha.subPeriods?.map((subPeriod, index) => {
           const subDashaDuration = (subPeriod.end.getTime() - subPeriod.start.getTime());
           const totalDashaDuration = (currentDasha.end.getTime() - currentDasha.start.getTime());
           const widthPercentage = (subDashaDuration / totalDashaDuration) * 100;
           const subPlanetInfo = PLANETS.find(p => p.name === subPeriod.planet);
           const subDashaYears = Math.round(((subPeriod.end.getTime() - subPeriod.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25)) * 100) / 100;
+          const { analysis1: subAnalysis1, analysis2: subAnalysis2 } = calculateAlanLeoAnalysis(subPeriod.planet);
 
           return (
             <div
@@ -64,26 +69,35 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods }) => {
               className="sub-dasha-segment group"
               style={{ width: `${widthPercentage}%` }}
             >
-              <div className="sub-dasha-info">
-                <span className="tooltip-text">
-                  {subPeriod.start.toLocaleDateString()} - {subPeriod.end.toLocaleDateString()}
-                </span>
-                <p className="duration">{subDashaYears} yrs</p>
+              <div className="flex items-center">
+                {subPlanetInfo && <div className="text-xl">{subPlanetInfo.icon}</div>}
+                <p className="planet-name ml-1">{t(subPeriod.planet)}</p>
               </div>
-              {subPlanetInfo && <div className="text-2xl">{subPlanetInfo.icon}</div>}
+              <div className="alan-leo-numbers">
+                <span className={subAnalysis1 >= 0 ? 'text-green-400' : 'text-red-400'}>{Math.abs(subAnalysis1)}</span>
+                <span className="mx-1">|</span>
+                <span className={subAnalysis2 >= 0 ? 'text-green-400' : 'text-red-400'}>{Math.abs(subAnalysis2)}</span>
+              </div>
+              <div className="sub-dasha-dates">
+                {subPeriod.start.toLocaleDateString()} - {subPeriod.end.toLocaleDateString()}
+              </div>
+              <p className="duration">{subDashaYears} yrs</p>
+              
             </div>
           );
         })}
+        
       </div>
-      <div className="timeline">
+      <div className="timeline border-t border-gray-700 pt-1">
         {currentDasha.subPeriods?.map((subPeriod, index) => {
           const subDashaDuration = (subPeriod.end.getTime() - subPeriod.start.getTime());
           const totalDashaDuration = (currentDasha.end.getTime() - currentDasha.start.getTime());
           const widthPercentage = (subDashaDuration / totalDashaDuration) * 100;
+          const age = Math.floor((subPeriod.start.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
 
           return (
             <div key={index} style={{ width: `${widthPercentage}%` }} className="timeline-segment">
-              <span>{subPeriod.start.getFullYear()}</span>
+              <span>{subPeriod.start.getFullYear()} ({age})</span>
             </div>
           );
         })}

@@ -94,7 +94,7 @@ export default function handler(
       planetPositions.push(plntPos);
     });
 
-    console.log(planetPositions);
+    console.table(planetPositions);
     res.status(200).json(planetPositions);
   } catch (e: any) {
     res.status(500).json({ error: 'Error calculating planet positions: ' + e.message });

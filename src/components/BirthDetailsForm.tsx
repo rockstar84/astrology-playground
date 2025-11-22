@@ -45,6 +45,7 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
       longitude: 81.86,
     };
     const birthDate = new Date(`${mockFormData.date}T${mockFormData.time}Z`);
+    console.log("Calculating natal planets position for", birthDate, mockFormData.latitude, mockFormData.longitude);
     const planetPositions = await calculatePlanetPositions(birthDate, mockFormData.latitude, mockFormData.longitude);
     if (planetPositions) {
       onDetailsSubmit(planetPositions, mockFormData.latitude, mockFormData.longitude, birthDate);
@@ -57,7 +58,7 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
   };
 
   return (
-    <div className="bg-gray-800/50 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-gray-700 mb-8">
+    <div className="bg-gray-800/50 backdrop-blur-sm p-6 rounded-lg shadow-lg border border-gray-700 mb-8 absolute">
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           <div className="flex flex-col md:col-span-4">

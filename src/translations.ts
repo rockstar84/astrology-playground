@@ -7,7 +7,7 @@ export const TRANSLATIONS = {
     "Houses": "భావాలు",
     "Birth Chart": "జనన చార్ట్",
     "Lagna": "లగ్న",
-    "Sun": "సూర్యుడు",
+    "Sun": "రవి",
     "Moon": "చంద్రుడు",
     "Mars": "కుజుడు",
     "Mercury": "బుధుడు",
@@ -31,7 +31,7 @@ export const TRANSLATIONS = {
     "Rasi": "రాశి",
     // Abbreviations
     "La": "ల",
-    "Su": "సూ",
+    "Su": "ర",
     "Mo": "చం",
     "Ma": "కు",
     "Me": "బు",
@@ -950,6 +950,14 @@ export const t = (key: TranslationKey | string): string => {
   } else {
     // find key with case insensitive match
     const foundKey = Object.keys(TRANSLATIONS[selectedLanguage]).find(k => k.toLowerCase() === key.toLowerCase());
-    return foundKey ? (TRANSLATIONS[selectedLanguage][foundKey as TranslationKey] || key) : key;
+    if (foundKey) {
+      return (TRANSLATIONS[selectedLanguage][foundKey as TranslationKey] || key);
+    } else if (key.includes(' ')) {
+      // split by space and translate each word
+      const words = key.split(' ');
+      const translatedWords = words.map(word => t(word as TranslationKey));
+      return translatedWords.join(' ');
+    }
+    return key as string;
   }
 };

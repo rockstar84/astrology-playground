@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
 import { t as t1, languages } from '../translations';
@@ -24,7 +24,6 @@ import VimsottariDasha from '@/components/VimsottariDasha';
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
   const [selectedLanguage, setSelectedLanguage] = useState<Language>('తెలుగు');
-  const [chartView, setChartView] = useState<'signs' | 'houses'>('houses');
   const [lagnaHouse, setLagnaHouse] = useState<{ [key: string]: number }>({});
   const [retrogradeState, setRetrogradeState] = useState<{ [key: string]: boolean }>({});
   const [selectedRasi, setSelectedRasi] = useState<string | null>(null);
@@ -50,9 +49,6 @@ export default function Home() {
   const { calculatePlanetPositions, isCalculating, error } = usePlanetCalculator();
   const [vimsottariDasha, setVimsottariDasha] = useState<DashaPeriod[] | null>(null);
 
-  useEffect(() => {
-    handleTransitCalculation();
-  }, [transitDateTime, birthDetails]);
 
   const handleVimsottariDasha = () => {
     if (!birthDetails || !birthDetails.birthDate) return;
@@ -63,16 +59,6 @@ export default function Home() {
     }
   };
 
-  const handleTransitCalculation = async () => {
-    if (!birthLocation) return;
-    const transitPlanets = await calculatePlanetPositions(transitDateTime, birthLocation.latitude, birthLocation.longitude);
-    if (transitPlanets) {
-      const newTransitBirthDetails: BirthDetails = { planets: transitPlanets };
-      setTransitBirthDetails(newTransitBirthDetails);
-      handleAmshaChange("CHRT003", 1, newTransitBirthDetails);
-    }
-  };
-
   // This method is hack to trigger re-rendering with updated translations
   // Need to check if this works in production build as well
   const t = (key: TranslationKey | string) => {
@@ -80,7 +66,38 @@ export default function Home() {
     return t1(key as TranslationKey);
   };
 
-  const handleAmshaChange = (chartId: string, amshaNumber: number, birthDetails: BirthDetails | null) => {
+  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: PlanetId, houseIdx: number, cellIdx: number, location: number, retrograde: boolean, combust: boolean) => {
+    // Remove planet from its previous position
+    for (const houseKey in contents) {
+      contents[houseKey] = contents[houseKey].map(p => (p?.id === planetId ? null : p));
+    }
+
+    if (!contents[houseIdx]) {
+      contents[houseIdx] = Array(9).fill(null);
+    }
+
+    if (contents[houseIdx][cellIdx] !== null) {
+      // this partindex is full. find the next available part
+      for (let i = 3; i < 9; i++) {
+        if (contents[houseIdx][i] === null) {
+          cellIdx = i;
+          break;
+        }
+      }
+    }
+    const plnt = PLANETS.find(p => p.id === planetId);
+    contents[houseIdx][cellIdx] = {
+      id: planetId,
+      abbr: plnt ? plnt.abbr : planetId,
+      name: plnt ? plnt.name : planetId,
+      location,
+      retrograde,
+      combust,
+    };
+    return contents;
+  }
+
+  const handleAmshaChange = useCallback((chartId: string, amshaNumber: number, birthDetails: BirthDetails | null) => {
     if (!birthDetails) return;
 
     setChartAmshas(prev => ({ ...prev, [chartId]: amshaNumber }));
@@ -107,14 +124,15 @@ export default function Home() {
         const location = (amshaPlanet.sign * 30) + amshaPlanet.degree;
         const { sign, relativeLocation } = getSignRelativeLocation(location);
         const cellIdx = amshaPlanet.id === 'lagna' ? 1 : 4;
-        const retrograde = calculatedPlanetAttributes?.[amshaPlanet.id]?.retrograde || false;
-        const combust = calculatedPlanetAttributes?.[amshaPlanet.id]?.combust || false;
+        const birthPlanet = birthDetails.planets.find(p => p.id === amshaPlanet.id);
+        const retrograde = birthPlanet?.retrograde || false;
+        const combust = birthPlanet?.combust || false;
 
         newContents = getNewHouseContents(newContents, amshaPlanet.id, sign.sno + 1, cellIdx, relativeLocation, retrograde, combust);
       }
       return { ...prevContents, [chartId]: newContents };
     });
-  };
+  }, []);
 
   const handleBirthDetailsSubmit = (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number, birthDate: Date) => {
     const newBirthDetails: BirthDetails = { planets: natalPlanets, birthDate };
@@ -290,36 +308,18 @@ export default function Home() {
     });
   };
 
-  const getNewHouseContents = (contents: { [key: number]: (Planet | null)[] }, planetId: PlanetId, houseIdx: number, cellIdx: number, location: number, retrograde: boolean, combust: boolean) => {
-    // Remove planet from its previous position
-    for (const houseKey in contents) {
-      contents[houseKey] = contents[houseKey].map(p => (p?.id === planetId ? null : p));
+  useEffect(() => {
+    if (!birthLocation) return;
+    (async() => {
+      console.log("Calculating transit planets position for", transitDateTime);
+      const transitPlanets = await calculatePlanetPositions(transitDateTime, birthLocation.latitude, birthLocation.longitude);
+    if (transitPlanets) {
+      const newTransitBirthDetails: BirthDetails = { planets: transitPlanets, birthDate: transitDateTime };
+      setTransitBirthDetails(newTransitBirthDetails);
+      handleAmshaChange("CHRT003", 1, newTransitBirthDetails);
     }
-
-    if (!contents[houseIdx]) {
-      contents[houseIdx] = Array(9).fill(null);
-    }
-
-    if (contents[houseIdx][cellIdx] !== null) {
-      // this partindex is full. find the next available part
-      for (let i = 3; i < 9; i++) {
-        if (contents[houseIdx][i] === null) {
-          cellIdx = i;
-          break;
-        }
-      }
-    }
-    const plnt = PLANETS.find(p => p.id === planetId);
-    contents[houseIdx][cellIdx] = {
-      id: planetId,
-      abbr: plnt ? plnt.abbr : planetId,
-      name: plnt ? plnt.name : planetId,
-      location,
-      retrograde,
-      combust,
-    };
-    return contents;
-  }
+    })();
+  }, [transitDateTime, birthLocation, calculatePlanetPositions, handleAmshaChange]);
 
   return (
     <DndContext onDragEnd={handleDragEnd}>
@@ -341,9 +341,6 @@ export default function Home() {
                 <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
                 <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planet Positions')}</button>
                 <button onClick={handleVimsottariDasha} className={`py-2 px-4 rounded ${vimsottariDasha ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
-
-                <button onClick={() => setChartView('signs')} className={`py-2 px-4 rounded ${chartView === 'signs' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Signs')}</button>
-                <button onClick={() => setChartView('houses')} className={`py-2 px-4 rounded ${chartView === 'houses' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Houses')}</button>
                 <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
                   <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
@@ -352,7 +349,11 @@ export default function Home() {
               </div>
             </div>
             {showBirthDetailsForm && <BirthDetailsForm onDetailsSubmit={handleBirthDetailsSubmit} />}
-            <h2 className="text-xl font-semibold mb-4 text-center">{t('Birth Chart')}</h2>
+            <div className="flex justify-around">
+              <h2 className="text-xl font-semibold mb-2 text-center">{t('Birth Chart')}</h2>
+              <h2 className="text-xl font-semibold mb-2 text-center">{t('Amsha Chart')}</h2>
+              <h2 className="text-xl font-semibold mb-2 text-center">{t('Transit Chart')}</h2>
+            </div>
             <div className="flex justify-around">
               <div>
                 <div className="flex justify-center mb-2">
@@ -418,7 +419,7 @@ export default function Home() {
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
-            {vimsottariDasha && <VimsottariDasha dashaPeriods={vimsottariDasha} />}
+            {vimsottariDasha && birthDetails && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
           </section>
           {isPlanetsPanelOpen && (
             <aside className="w-1/4 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">

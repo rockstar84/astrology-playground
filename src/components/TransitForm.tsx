@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { t } from '../translations';
 
 interface TransitFormProps {
   transitDateTime: Date;
@@ -67,7 +68,7 @@ const TransitForm = ({ transitDateTime, setTransitDateTime }: TransitFormProps) 
         onChange={handleDateChange}
         onBlur={handleBlur}
         style={{ colorScheme: 'dark' }}
-        className="bg-gray-700 rounded-md px-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="bg-gray-700 rounded-md px-2 text-xs text-white w-30 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <input
         type="time"
@@ -78,7 +79,7 @@ const TransitForm = ({ transitDateTime, setTransitDateTime }: TransitFormProps) 
         onBlur={handleBlur}
         step="1"
         style={{ colorScheme: 'dark' }}
-        className="bg-gray-700 rounded-md px-2 text-xs text-white w-25 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="bg-gray-700 rounded-md px-2 text-xs text-white w-30 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <div>
         <button
@@ -92,12 +93,12 @@ const TransitForm = ({ transitDateTime, setTransitDateTime }: TransitFormProps) 
           onChange={e => setPeriod(e.target.value)}
           className="bg-gray-700 text-white px-1 pb-1 pt-2 mx-1 rounded text-xs"
         >
-          <option value="year">Year</option>
-          <option value="month">Month</option>
-          <option value="day">Day</option>
-          <option value="hour">Hour</option>
-          <option value="minute">Minute</option>
-          <option value="second">Second</option>
+          <option value="year">{t('Year')}</option>
+          <option value="month">{t('Month')}</option>
+          <option value="day">{t('Day')}</option>
+          <option value="hour">{t('Hour')}</option>
+          <option value="minute">{t('Minute')}</option>
+          <option value="second">{t('Second')}</option>
         </select>
         <button
           onClick={() => handlePeriodChange('add')}

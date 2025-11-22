@@ -10,7 +10,7 @@ const LocationSearch: React.FC<LocationSearchProps> = ({updateLocation}) => {
 
   const onPlaceChanged = () => {
     if (autocompleteRef.current !== null) {
-      // @ts-ignore
+      // @ts-expect-error -- google maps types
       const place = autocompleteRef.current.getPlace();
       if (place.geometry) {
         const lat = place.geometry.location.lat();

@@ -1,7 +1,10 @@
 // Placeholder for Alan Leo Analysis
 // The actual logic needs to be provided by the user.
 
-export const calculateAlanLeoAnalysis = (planet: string): number => {
-  // For now, returning a random number between -100 and 100
-  return Math.floor(Math.random() * 201) - 100;
+export const calculateAlanLeoAnalysis = (planet: string): { analysis1: number, analysis2: number } => {
+  // For now, returning two random numbers between -100 and 100
+  return {
+    analysis1: Math.floor(Math.random() * 201) - 100,
+    analysis2: Math.floor(Math.random() * 201) - 100,
+  };
 };

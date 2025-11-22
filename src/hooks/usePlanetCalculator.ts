@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { PlanetNatalPosition } from '../types';
 
 export const usePlanetCalculator = () => {
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const calculatePlanetPositions = async (
+  const calculatePlanetPositions = useCallback(async (
     birthDate: Date,
     latitude: number,
     longitude: number
@@ -37,7 +37,7 @@ export const usePlanetCalculator = () => {
       setIsCalculating(false);
       return null;
     }
-  };
+  }, []);
 
   return { calculatePlanetPositions, isCalculating, error };
 };
