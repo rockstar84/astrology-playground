@@ -1,4 +1,4 @@
-import { calculateVimsottariDasha, DashaPeriod } from './VimsottariDashaUtil';
+import { calculateVimsottariDasha } from './VimsottariDashaUtil';
 import { getStarAndPada } from './calcUtil';
 import { PlanetNatalPosition } from '@/types';
 

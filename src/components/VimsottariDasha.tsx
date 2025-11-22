@@ -31,7 +31,7 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
   };
 
   const currentDasha = dashaPeriods[currentDashaIndex];
-  const { analysis1, analysis2 } = calculateAlanLeoAnalysis(currentDasha.planet);
+  const { analysis1, analysis2 } = calculateAlanLeoAnalysis();
   const planetInfo = PLANETS.find(p => p.name === currentDasha.planet);
   const dashaDurationYears = Math.round(((currentDasha.end.getTime() - currentDasha.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25)) * 100) / 100;
 
@@ -60,7 +60,7 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
           const widthPercentage = (subDashaDuration / totalDashaDuration) * 100;
           const subPlanetInfo = PLANETS.find(p => p.name === subPeriod.planet);
           const subDashaYears = Math.round(((subPeriod.end.getTime() - subPeriod.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25)) * 100) / 100;
-          const { analysis1: subAnalysis1, analysis2: subAnalysis2 } = calculateAlanLeoAnalysis(subPeriod.planet);
+          const { analysis1: subAnalysis1, analysis2: subAnalysis2 } = calculateAlanLeoAnalysis();
 
           return (
             <div

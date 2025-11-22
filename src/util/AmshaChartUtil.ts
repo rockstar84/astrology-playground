@@ -23,7 +23,7 @@ export const AMSHAS = [
   { number: 30, abbr: "D30", represents: "Misfortune" },
   { number: 40, abbr: "D40", represents: "Maternal" },
   { number: 45, abbr: "D45", represents: "Paternal" },
-  { number: 60, abbr: "D60", represents: "Past Lives" },
+  { number: 60, abbr: "D60", represents: "Past Life" },
 ];
 
 export class AmshaChartUtil {

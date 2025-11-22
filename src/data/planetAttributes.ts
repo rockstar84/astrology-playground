@@ -16,9 +16,12 @@ export const PLANETS = [
 export interface PlanetAttributesBase {
   keywords: string[];
   gender: string;
-  element: string | string[];
-  rulerOf: string | string[];
+  element: string[];
+  rulerOf: string[];
   aspect: number[];
+  exaltationSign?: string;
+  debilitationSign?: string;
+  moolatrikona?: {sign: string, startDegree: number, endDegree: number};
 }
 
 export interface PlanetAttributes extends PlanetAttributesBase {
@@ -28,10 +31,13 @@ export interface PlanetAttributes extends PlanetAttributesBase {
   combust?: boolean;
   house?: number;
   relativeLocation: number;
+  kendra?: boolean;
+  trikona?: boolean;
   star?: string;
   pada?: number;
   starLord?: string;
   padaLord?: string;
+  starElement?: string;
   deity?: string;
   symbol?: string;
   guna?: string;
@@ -42,73 +48,100 @@ export type PlanetAttributesKey = PlanetId | keyof typeof planetAttributes;
 
 export const planetAttributes: { [key: string]: PlanetAttributesBase } = {
   "lagna": {
-    "keywords": ["Self", "Identity", "Physical Body"],
-    "gender": "",
-    "element": "",
-    "rulerOf": "",
+    "keywords": ["Self", "Identity", "Body", "Personality", "Health", "Life Path", "Individuality"],
+    "gender": "Neutral",
+    "element": [],
+    "rulerOf": [],
     "aspect": [],
   },
   "sun": {
-    "keywords": ["Ego", "Self", "Vitality"],
+    "keywords": ["Ego", "Self", "Vitality", "Authority", "Father", "Soul", "Government", "Power"],
     "gender": "Male",
-    "element": "Fire",
-    "rulerOf": "Leo",
+    "element": ["Fire"],
+    "rulerOf": ["leo"],
     "aspect": [7],
+    "exaltationSign": "aries",
+    "debilitationSign": "libra",
+    "moolatrikona": { "sign": "leo", "startDegree": 0, "endDegree": 20 }
   },
   "moon": {
-    "keywords": ["Emotions", "Mind", "Mother"],
+    "keywords": ["Mind", "Emotions", "Mother", "Nurturing", "Imagination", "Public", "Fluidity"],
     "gender": "Female",
-    "element": "Water",
-    "rulerOf": "Cancer",
+    "element": ["Water"],
+    "rulerOf": ["cancer"],
     "aspect": [7],
+    "exaltationSign": "taurus",
+    "debilitationSign": "scorpio",
+    "moolatrikona": { "sign": "taurus", "startDegree": 4, "endDegree": 30 }
   },
   "mars": {
-    "keywords": ["Action", "Energy", "Aggression"],
+    "keywords": ["Energy", "Courage", "Warrior", "Discipline", "Aggression", "Brothers", "Property", "Engineering"],
     "gender": "Male",
-    "element": "Fire",
-    "rulerOf": ["Aries", "Scorpio"],
+    "element": ["Fire"],
+    "rulerOf": ["aries", "scorpio"],
     "aspect": [4, 7, 8],
+    "exaltationSign": "capricorn",
+    "debilitationSign": "cancer",
+    "moolatrikona": { "sign": "aries", "startDegree": 0, "endDegree": 12 }
   },
   "mercury": {
-    "keywords": ["Communication", "Intellect", "Logic"],
+    "keywords": ["Intellect", "Speech", "Communication", "Logic", "Commerce", "Writing", "Youth", "Analysis"],
     "gender": "Neutral",
-    "element": ["Earth", "Air"],
-    "rulerOf": ["Gemini", "Virgo"],
+    "element": ["Earth"],
+    "rulerOf": ["gemini", "virgo"],
     "aspect": [7],
+    "exaltationSign": "virgo",
+    "debilitationSign": "pisces",
+    "moolatrikona": { "sign": "virgo", "startDegree": 15, "endDegree": 20 }
   },
   "jupiter": {
-    "keywords": ["Expansion", "Wisdom", "Fortune"],
+    "keywords": ["Wisdom", "Knowledge", "Religion", "Children", "Wealth", "Expansion", "Guru", "Law"],
     "gender": "Male",
-    "element": "Ether",
-    "rulerOf": ["Sagittarius", "Pisces"],
+    "element": ["Ether"],
+    "rulerOf": ["sagittarius", "pisces"],
     "aspect": [5, 7, 9],
+    "exaltationSign": "cancer",
+    "debilitationSign": "capricorn",
+    "moolatrikona": { "sign": "sagittarius", "startDegree": 0, "endDegree": 10 }
   },
   "venus": {
-    "keywords": ["Love", "Beauty", "Comfort"],
+    "keywords": ["Love", "Beauty", "Luxury", "Relationships", "Art", "Pleasure", "Vehicles", "Marriage"],
     "gender": "Female",
-    "element": ["Water", "Earth"],
-    "rulerOf": ["Taurus", "Libra"],
+    "element": ["Water"],
+    "rulerOf": ["taurus", "libra"],
     "aspect": [7],
+    "exaltationSign": "pisces",
+    "debilitationSign": "virgo",
+    "moolatrikona": { "sign": "libra", "startDegree": 0, "endDegree": 15 }
   },
   "saturn": {
-    "keywords": ["Discipline", "Structure", "Karma"],
+    "keywords": ["Discipline", "Delay", "Longevity", "Servants", "Labor", "Sorrow", "Justice", "Persistence"],
     "gender": "Neutral",
-    "element": "Air",
-    "rulerOf": ["Capricorn", "Aquarius"],
+    "element": ["Air"],
+    "rulerOf": ["capricorn", "aquarius"],
     "aspect": [3, 7, 10],
+    "exaltationSign": "libra",
+    "debilitationSign": "aries",
+    "moolatrikona": { "sign": "aquarius", "startDegree": 0, "endDegree": 20 }
   },
   "rahu": {
-    "keywords": ["Desire", "Obsession", "Illusion"],
-    "gender": "Neutral",
-    "element": "Air",
-    "rulerOf": "None",
-    "aspect": [7],
+    "keywords": ["Illusion", "Materialism", "Foreign", "Innovation", "Obsession", "Politics", "Technology"],
+    "gender": "Female",
+    "element": ["Air"],
+    "rulerOf": ["aquarius"],
+    "aspect": [5, 7, 9],
+    "exaltationSign": "taurus",
+    "debilitationSign": "scorpio",
+    "moolatrikona": { "sign": "virgo", "startDegree": 0, "endDegree": 30 }
   },
   "ketu": {
-    "keywords": ["Liberation", "Spirituality", "Detachment"],
-    "gender": "Neutral",
-    "element": "Fire",
-    "rulerOf": "None",
-    "aspect": [7],
-  }
+    "keywords": ["Detachment", "Spirituality", "Liberation", "Mysticism", "Past Karma", "Research", "Renunciation"],
+    "gender": "Male",
+    "element": ["Fire"],
+    "rulerOf": ["scorpio"],
+    "aspect": [5, 7, 9],
+    "exaltationSign": "scorpio",
+    "debilitationSign": "taurus",
+    "moolatrikona": { "sign": "sagittarius", "startDegree": 0, "endDegree": 30 }
+  },
 };

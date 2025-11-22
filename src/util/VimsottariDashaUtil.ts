@@ -75,7 +75,6 @@ export function calculateVimsottariDasha(moonPosition: PlanetNatalPosition, birt
   dashaPeriods.forEach(majorPeriod => {
     majorPeriod.subPeriods = [];
     let subPeriodStartDate = new Date(majorPeriod.start);
-    const majorPeriodDurationYears = (majorPeriod.end.getTime() - majorPeriod.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
     const majorLord = majorPeriod.planet;
     const majorLordIndex = DASHA_ORDER.findIndex(d => d.planet === majorLord);
 

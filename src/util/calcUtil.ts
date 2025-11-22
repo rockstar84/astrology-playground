@@ -81,7 +81,8 @@ export function calculatePlanetAttributes(planetId: string, location: number, re
     }
     attributes.house = house;
     attributes.aspect = attributes.aspect.map((a: number) => (a + house - 1) % 12 === 0 ? 12 : (a + house - 1) % 12);
-
+    attributes.kendra = [1, 4, 7, 10].includes(house);
+    attributes.trikona = [1, 5, 9].includes(house);
     attributes.star = star.name
     attributes.pada = star.pada;
     attributes.starLord = star.ruler;
@@ -94,7 +95,7 @@ export function calculatePlanetAttributes(planetId: string, location: number, re
         attributes.guna = starDetails.guna;
         attributes.animal = starDetails.animal;
         attributes.gender = starDetails.gender;
-        attributes.element = starDetails.element;
+        attributes.starElement = starDetails.element;
     }
 
     return attributes;

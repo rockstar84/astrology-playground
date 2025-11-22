@@ -20,6 +20,7 @@ import { usePlanetCalculator } from '@/hooks/usePlanetCalculator';
 import TransitForm from '@/components/TransitForm';
 import { DashaPeriod, calculateVimsottariDasha } from '@/util/VimsottariDashaUtil';
 import VimsottariDasha from '@/components/VimsottariDasha';
+import { ChartDetails } from '@/components/ChartDetails';
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
@@ -48,6 +49,7 @@ export default function Home() {
   const [birthLocation, setBirthLocation] = useState<{ latitude: number, longitude: number } | null>(null);
   const { calculatePlanetPositions, isCalculating, error } = usePlanetCalculator();
   const [vimsottariDasha, setVimsottariDasha] = useState<DashaPeriod[] | null>(null);
+  const [activeAnalysisPanel, setActiveAnalysisPanel] = useState<'vimsottari' | 'chartDetails' | null>(null);
 
 
   const handleVimsottariDasha = () => {
@@ -186,7 +188,8 @@ export default function Home() {
       newAttributes.guna = t(starDetails.guna);
       newAttributes.animal = t(starDetails.animal);
       newAttributes.gender = t(starDetails.gender);
-      newAttributes.element = t(starDetails.element);
+      // TODO fix it later
+      // newAttributes.element = t(starDetails.element);
     }
     setSelectedPlanetAttributes(newAttributes);
     setNewPlanetLocation(normalizeDegrees(location));
@@ -340,7 +343,8 @@ export default function Home() {
               <div className="flex space-x-2">
                 <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
                 <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planetary Details')}</button>
-                <button onClick={handleVimsottariDasha} className={`py-2 px-4 rounded ${vimsottariDasha ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
+                <button onClick={() => { handleVimsottariDasha(); setActiveAnalysisPanel('vimsottari'); }} className={`py-2 px-4 rounded ${activeAnalysisPanel === 'vimsottari' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
+                <button onClick={() => setActiveAnalysisPanel('chartDetails')} className={`py-2 px-4 rounded ${activeAnalysisPanel === 'chartDetails' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('chart_details')}</button>
                 <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
                   <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
@@ -413,7 +417,8 @@ export default function Home() {
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
-            {vimsottariDasha && birthDetails && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
+            {activeAnalysisPanel === 'vimsottari' && vimsottariDasha && birthDetails && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
+            {activeAnalysisPanel === 'chartDetails' && birthDetails && <ChartDetails birthDetails={birthDetails} />}
           </section>
           {isPlanetsPanelOpen && (
             <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">
@@ -469,7 +474,7 @@ export default function Home() {
                                   </div>
                                 ) : (
                                   <div>
-                                    {t(value)}
+                                    {value.toFixed(4)}
                                     <button onClick={() => { setNewPlanetLocation(parseFloat(value)); setEditLocation(true); }} className="ml-2 bg-transparent text-white text-xs">
                                       <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
@@ -479,7 +484,15 @@ export default function Home() {
                                 )}
                               </div>
                             ) : (
-                              <div>{Array.isArray(value) ? value.map(v => t(v)).join(', ') : t(value)}</div>
+                              <div>
+                                {key === 'relativeLocation' && value.toFixed(4)}
+                                {key === 'moolatrikona' && t(value.sign)}
+                                {(key !== 'moolatrikona' && key !== 'relativeLocation') && (
+                                  Array.isArray(value) 
+                                  ? value.map(v => t(v)).join(', ') 
+                                  : (typeof value !== 'object' ? t(value) : value + '')
+                                )}
+                              </div>
                             )}
                           </Fragment>
                         ))}

@@ -4,39 +4,39 @@ export interface HouseAttributes {
 
 export const houseAttributes: { [key: string]: HouseAttributes } = {
   "house1": {
-    "areas": ["Self", "Personality", "Physical Body"],
+    "areas": ["Self", "Personality", "Physical Body", "Health", "Life Direction"]
   },
   "house2": {
-    "areas": ["Possessions", "Wealth", "Values"],
+    "areas": ["Wealth", "Family", "Speech", "Food", "Values", "Early Education", "Eyes"]
   },
   "house3": {
-    "areas": ["Communication", "Siblings", "Short Journeys"],
+    "areas": ["Siblings", "Courage", "Communication", "Short Journeys", "Skills", "Hands", "Artistic Ability"]
   },
   "house4": {
-    "areas": ["Home", "Family", "Roots"],
+    "areas": ["Mother", "Home", "Domestic Happiness", "Education", "Vehicles", "Property", "Inner Peace", "Heart"]
   },
   "house5": {
-    "areas": ["Creativity", "Children", "Romance"],
+    "areas": ["Children", "Education", "Creativity", "Romance", "Mantras", "Past-Life Merit", "Entertainment"]
   },
   "house6": {
-    "areas": ["Work", "Health", "Service"],
+    "areas": ["Enemies", "Diseases", "Service", "Competition", "Workload", "Pets"]
   },
   "house7": {
-    "areas": ["Partnerships", "Marriage", "Open Enemies"],
+    "areas": ["Marriage", "Partnerships", "Business Contracts", "Public Relations", "Sexual Life"]
   },
   "house8": {
-    "areas": ["Transformation", "Shared Resources", "Death"],
+    "areas": ["Longevity", "Secrets", "Transformations", "Inheritance", "Occult Sciences", "Accidents", "Surgeries"]
   },
   "house9": {
-    "areas": ["Higher Education", "Travel", "Philosophy"],
+    "areas": ["Dharma", "Father", "Higher Education", "Philosophy", "Fortune", "Foreign Travel", "Religion"]
   },
   "house10": {
-    "areas": ["Career", "Public Image", "Status"],
+    "areas": ["Career", "Fame", "Authority", "Public Reputation", "Duties", "Father/Authority Figures"]
   },
   "house11": {
-    "areas": ["Friends", "Hopes", "Wishes"],
+    "areas": ["Gains", "Friends", "Networks", "Ambitions", "Elder Siblings", "Social Circles"]
   },
   "house12": {
-    "areas": ["Spirituality", "Hidden Enemies", "Confinement"],
+    "areas": ["Liberation (Moksha)", "Spirituality", "Foreign Connections", "Confinement", "Charity", "Losses", "Hospitals"]
   }
 };

@@ -4,7 +4,7 @@ import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { DraggablePlanet } from './DraggablePlanet';
 import { t, TranslationKey } from '@/translations';
-import { Planet, PlanetId } from '@/types';
+import { Planet } from '@/types';
 
 interface DroppablePartProps {
   id: string;
