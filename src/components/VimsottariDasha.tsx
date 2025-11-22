@@ -42,8 +42,7 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
         <div className="flex items-center">
           {planetInfo && <div className="text-5xl mr-4">{planetInfo.icon}</div>}
           <div className="text-center">
-            <h3 className="text-2xl font-bold">{t(currentDasha.planet)} Maha Dasha</h3>
-            <p className="text-lg">{dashaDurationYears} Years</p>
+            <h3 className="text-2xl font-bold">{t(currentDasha.planet)} {t('Maha Dasha')} - {dashaDurationYears} {t('Yrs')} <span className='text-sm'>({currentDashaIndex + 1} / {dashaPeriods.length})</span></h3>
             <div className="flex justify-center">
               <p className={`text-2xl font-bold ${analysis1 >= 0 ? 'text-green-400' : 'text-red-400'}`}>{analysis1}</p>
               <p className="text-2xl font-bold mx-2">|</p>
@@ -81,7 +80,7 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
               <div className="sub-dasha-dates">
                 {subPeriod.start.toLocaleDateString()} - {subPeriod.end.toLocaleDateString()}
               </div>
-              <p className="duration">{subDashaYears} yrs</p>
+              <p className="duration">{subDashaYears} {t('yrs')}</p>
               
             </div>
           );

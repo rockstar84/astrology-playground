@@ -363,7 +363,7 @@ export default function Home() {
                     className="bg-gray-700 text-white p-1 rounded"
                   >
                     {AMSHAS.map(amsha => (
-                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {amsha.represents}</option>
+                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {t(amsha.represents)}</option>
                     ))}
                   </select>
                 </div>
@@ -385,7 +385,7 @@ export default function Home() {
                     className="bg-gray-700 text-white p-1 rounded"
                   >
                     {AMSHAS.map(amsha => (
-                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {amsha.represents}</option>
+                      <option key={amsha.number} value={amsha.number}>D{amsha.number} - {t(amsha.represents)}</option>
                     ))}
                   </select>
                 </div>
@@ -409,12 +409,6 @@ export default function Home() {
                   handleRasiClick={handleRasiClick}
                   handleHouseClick={handleHouseClick}
                   handlePlanetClick={handlePlanetClick}
-                  chartData={{
-                    name: 'Transit Chart',
-                    date: transitDateTime.toLocaleDateString(),
-                    time: transitDateTime.toLocaleTimeString(),
-                    location: birthLocation ? `Lat: ${birthLocation.latitude.toFixed(2)}, Lon: ${birthLocation.longitude.toFixed(2)}` : ''
-                  }}
                 />
               </div>
             </div>

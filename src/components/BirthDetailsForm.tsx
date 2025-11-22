@@ -3,6 +3,7 @@
 import { PlanetNatalPosition } from '@/types';
 import { useState } from 'react';
 import { usePlanetCalculator } from '../hooks/usePlanetCalculator';
+import { t } from '../translations';
 
 const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets: PlanetNatalPosition[], latitude: number, longitude: number, birthDate: Date) => void }) => {
   const [formData, setFormData] = useState({
@@ -62,7 +63,7 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           <div className="flex flex-col md:col-span-4">
-            <label htmlFor="name" className="text-sm font-medium text-gray-300 mb-1">Name</label>
+            <label htmlFor="name" className="text-sm font-medium text-gray-300 mb-1">{t('Name')}</label>
             <input
               type="text"
               id="name"
@@ -70,11 +71,11 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               value={formData.name}
               onChange={handleChange}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your name"
+              placeholder={t('Enter your name')}
             />
           </div>
           <div className="flex flex-col md:col-span-2">
-            <label htmlFor="gender" className="text-sm font-medium text-gray-300 mb-1">Gender</label>
+            <label htmlFor="gender" className="text-sm font-medium text-gray-300 mb-1">{t('Gender')}</label>
             <select
               id="gender"
               name="gender"
@@ -82,13 +83,13 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               onChange={handleChange}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
+              <option value="male">{t('Male')}</option>
+              <option value="female">{t('Female')}</option>
+              <option value="other">{t('Other')}</option>
             </select>
           </div>
           <div className="flex flex-col col-span-2">
-            <label htmlFor="date" className="text-sm font-medium text-gray-300 mb-1">Date of Birth</label>
+            <label htmlFor="date" className="text-sm font-medium text-gray-300 mb-1">{t('Date of Birth')}</label>
             <input
               type="date"
               id="date"
@@ -100,7 +101,7 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
             />
           </div>
           <div className="flex flex-col col-span-2">
-            <label htmlFor="time" className="text-sm font-medium text-gray-300 mb-1">Time of Birth</label>
+            <label htmlFor="time" className="text-sm font-medium text-gray-300 mb-1">{t('Time of Birth')}</label>
             <input
               type="time"
               id="time"
@@ -121,16 +122,16 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               onChange={handleChange}
               className="h-4 w-4 bg-gray-900 border-gray-700 rounded text-blue-600 focus:ring-blue-500"
             />
-            <label htmlFor="daylightSaving" className="ml-2 text-sm font-medium text-gray-300">Daylight Saving</label>
+            <label htmlFor="daylightSaving" className="ml-2 text-sm font-medium text-gray-300">{t('Daylight Saving')}</label>
           </div>
           <div className="flex flex-col col-span-4">
-            <label htmlFor="place" className="text-sm font-medium text-gray-300 mb-1">Place of Birth</label>
+            <label htmlFor="place" className="text-sm font-medium text-gray-300 mb-1">{t('Place of Birth')}</label>
             {/* <LoadScript googleMapsApiKey={G_KEY_1} libraries={['places']}>
               <LocationSearch updateLocation={updateLocation} />
             </LoadScript> */}
           </div>
           <div className="flex flex-col md:col-span-2">
-            <label htmlFor="latitude" className="text-sm font-medium text-gray-300 mb-1">Latitude</label>
+            <label htmlFor="latitude" className="text-sm font-medium text-gray-300 mb-1">{t('Latitude')}</label>
             <input
               type="number"
               id="latitude"
@@ -138,11 +139,11 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               value={formData.latitude || ''}
               onChange={handleChange}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Latitude"
+              placeholder={t('Latitude')}
             />
           </div>
           <div className="flex flex-col md:col-span-2">
-            <label htmlFor="longitude" className="text-sm font-medium text-gray-300 mb-1">Longitude</label>
+            <label htmlFor="longitude" className="text-sm font-medium text-gray-300 mb-1">{t('Longitude')}</label>
             <input
               type="number"
               id="longitude"
@@ -150,11 +151,11 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               value={formData.longitude || ''}
               onChange={handleChange}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Longitude"
+              placeholder={t('Longitude')}
             />
           </div>
           <div className="flex flex-col md:col-span-2">
-            <label htmlFor="timezoneOffset" className="text-sm font-medium text-gray-300 mb-1">Timezone Offset</label>
+            <label htmlFor="timezoneOffset" className="text-sm font-medium text-gray-300 mb-1">{t('Timezone Offset')}</label>
             <input
               type="number"
               id="timezoneOffset"
@@ -162,12 +163,12 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
               value={formData.timezoneOffset || ''}
               onChange={handleChange}
               className="bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Timezone Offset (Minutes)"
+              placeholder={t('Timezone Offset (Minutes)')}
             />
           </div>
           <div className="mt-6 text-center md:col-span-1">
             <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-colors duration-300">
-              Submit
+              {t('Submit')}
             </button>
           </div>
         </div>

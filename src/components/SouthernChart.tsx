@@ -18,12 +18,6 @@ interface SouthernChartProps {
   handleRasiClick: (id: string) => void;
   handleHouseClick: (houseNumber: number) => void;
   handlePlanetClick: (planet: Planet, signId: string, houseNumber: number, chartId: string) => void;
-  chartData?: {
-    name: string;
-    date: string;
-    time: string;
-    location: string;
-  };
 }
 
 const SouthernChart: React.FC<SouthernChartProps> = ({
@@ -34,7 +28,6 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
   handleRasiClick,
   handleHouseClick,
   handlePlanetClick,
-  chartData,
 }) => {
 
   const getHouseNumber = (gridPosition: number) => {
@@ -66,14 +59,6 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
         <div key={h.pos} className={h.style}>{renderHouse(h.pos)}</div>
       ))}
       <div className="col-start-2 row-start-2 col-span-2 row-span-2 bg-gray-700 flex flex-col items-center justify-center rounded">
-        {chartData && (
-          <>
-            <div>{chartData.name}</div> 
-            <div>{chartData.date}</div>
-            <div>{chartData.time}</div>
-            <div>{chartData.location}</div>
-          </>
-        )}
       </div>
     </div>
   );

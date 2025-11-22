@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Autocomplete } from "@react-google-maps/api";
+import { t } from "../translations";
 
 interface LocationSearchProps {
   updateLocation: (location: { location: string; utc_offset_minutes: number; lat: number; lng: number }) => void;
@@ -29,7 +30,7 @@ const LocationSearch: React.FC<LocationSearchProps> = ({updateLocation}) => {
       <Autocomplete onLoad={self => onLoadEvent(self)} onPlaceChanged={onPlaceChanged}>
         <input
           type="text"
-          placeholder="Search location"
+          placeholder={t("Search location")}
           className="w-100 bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </Autocomplete>
