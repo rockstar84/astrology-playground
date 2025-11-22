@@ -339,7 +339,7 @@ export default function Home() {
               <button onClick={resetChart} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">{t('Reset')}</button>
               <div className="flex space-x-2">
                 <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
-                <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planet Positions')}</button>
+                <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planetary Details')}</button>
                 <button onClick={handleVimsottariDasha} className={`py-2 px-4 rounded ${vimsottariDasha ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
                 <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
                   <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -416,7 +416,7 @@ export default function Home() {
             {vimsottariDasha && birthDetails && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
           </section>
           {isPlanetsPanelOpen && (
-            <aside className="w-1/4 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">
+            <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">
               <div className="flex border-b border-gray-700">
                 <button
                   onClick={() => setActiveTab('planets')}

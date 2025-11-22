@@ -16,7 +16,7 @@ const PlanetAttributesTable: React.FC<PlanetAttributesTableProps> = ({ planetAtt
 
   return (
     <div className="overflow-x-auto bg-gray-800/50 backdrop-blur-sm p-4 rounded-lg shadow-lg border border-gray-700 mt-8">
-      <h3 className="text-xl font-semibold mb-4 text-white">{t('Planet Attributes')}</h3>
+      <h3 className="text-xl font-semibold mb-4 text-white">{t('Planetary Details')}</h3>
       <table className="min-w-full divide-y divide-gray-700">
         <thead className="bg-gray-700">
           <tr>

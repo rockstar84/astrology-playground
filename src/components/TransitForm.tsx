@@ -11,7 +11,7 @@ interface TransitFormProps {
 const TransitForm = ({ transitDateTime, setTransitDateTime }: TransitFormProps) => {
   const [date, setDate] = useState(transitDateTime.toISOString().split('T')[0]);
   const [time, setTime] = useState(transitDateTime.toTimeString().split(' ')[0]);
-  const [period, setPeriod] = useState<string>("day");
+  const [period, setPeriod] = useState<string>("year");
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDate(e.target.value);
