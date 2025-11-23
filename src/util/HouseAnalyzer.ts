@@ -60,7 +60,8 @@ export class HouseAnalyzer {
         const amshaData = this.getAmshaData(houseLord.id, amshaNumber);
         const shadbala = this.getShadbala();
 
-        const generalSignifications = houseAttributes[`house${houseNumber}` as keyof typeof houseAttributes]?.areas.map(area => this.t(area as TranslationKey)).join(', ') || '';
+        const houseSignifications = houseAttributes[`house${houseNumber}` as keyof typeof houseAttributes]?.areas.map(area => this.t(area as TranslationKey)).join(', ') || '';
+        const signSignifications = rasiAttributes[houseSign.id].areas.map(area => this.t(area as TranslationKey)).join(', ') || '';
         const themesOfAspectedHouses = houseLordAspects.map(h => houseAttributes[`house${h}` as keyof typeof houseAttributes]?.areas.map(area => this.t(area as TranslationKey)).join(', ')).filter(Boolean).join(', ');
         const planetsInHouseTranslated = planetsInHouse.map(p => this.t(p as TranslationKey)).join(', ');
         const aspectsOnHouseTranslated = aspectsOnHouse.map(p => this.t(p as TranslationKey)).join(', ');
@@ -68,10 +69,14 @@ export class HouseAnalyzer {
         const amshaThemesTranslated = amshaInfo ? this.t(amshaInfo.represents as TranslationKey) : '';
 
         let analysis = '';
-        analysis += this.t('analysis_sentence_1' as TranslationKey)
+        analysis += this.t('analysis_sentence_0' as TranslationKey)
             .replace('{houseNumber}', houseNumber.toString())
+            .replace('{sign}', this.t(houseSign.id as TranslationKey));
+
+        analysis += this.t('analysis_sentence_1' as TranslationKey)
+            .replace('{houseSignifications}', houseSignifications)
             .replace('{sign}', this.t(houseSign.id as TranslationKey))
-            .replace('{generalSignifications}', generalSignifications);
+            .replace('{signSignifications}', signSignifications);
 
         analysis += ' ' + this.t('analysis_sentence_2' as TranslationKey)
             .replace('{houseLordName}', this.t(houseLord.name as TranslationKey))
@@ -125,7 +130,7 @@ export class HouseAnalyzer {
             
         analysis += '\n\n' + this.t('analysis_sentence_11' as TranslationKey)
             .replace('{houseNumber}', houseNumber.toString())
-            .replace('{summary}', generalSignifications);
+            .replace('{summary}', houseSignifications);
 
         return analysis;
     }

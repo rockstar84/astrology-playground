@@ -10,7 +10,7 @@ export const houseAttributes: { [key: string]: HouseAttributes } = {
     "areas": ["Wealth", "Family", "Speech", "Food", "Values", "Early Education", "Eyes"]
   },
   "house3": {
-    "areas": ["Siblings", "Courage", "Communication", "Short Journeys", "Skills", "Hands", "Artistic Ability"]
+    "areas": ["Yonger Siblings", "Courage", "Communication", "Short Journeys", "Close contacts", "Skills", "Hands"]
   },
   "house4": {
     "areas": ["Mother", "Home", "Domestic Happiness", "Education", "Vehicles", "Property", "Inner Peace", "Heart"]
