@@ -455,6 +455,7 @@ export default function Home() {
                   handleRasiClick={handleRasiClick}
                   handleHouseClick={handleHouseClick}
                   handlePlanetClick={handlePlanetClick}
+                  sarvashtakavarga={null}
                 />
               </div>
             </div>
