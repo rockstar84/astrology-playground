@@ -18,6 +18,7 @@ interface SouthernChartProps {
   handleRasiClick: (id: string) => void;
   handleHouseClick: (houseNumber: number) => void;
   handlePlanetClick: (planet: Planet, signId: string, houseNumber: number, chartId: string) => void;
+  sarvashtakavarga: number[] | null;
 }
 
 const SouthernChart: React.FC<SouthernChartProps> = ({
@@ -28,6 +29,7 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
   handleRasiClick,
   handleHouseClick,
   handlePlanetClick,
+  sarvashtakavarga,
 }) => {
 
   const getHouseNumber = (gridPosition: number) => {
@@ -38,6 +40,7 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
     const displayHouseNumber = getHouseNumber(gridPosition);
     const sign = SIGNS[(gridPosition - 2 + 12) % 12];
     const planets = houseContents[gridPosition] || [];
+    const sarvashtakavargaValue = sarvashtakavarga ? sarvashtakavarga[gridPosition - 1] : null;
 
     return (
       <DroppableHouse
@@ -49,6 +52,7 @@ const SouthernChart: React.FC<SouthernChartProps> = ({
         onRasiClick={handleRasiClick}
         onHouseClick={handleHouseClick}
         onPlanetClick={handlePlanetClick}
+        sarvashtakavargaValue={sarvashtakavargaValue}
       />
     );
   };

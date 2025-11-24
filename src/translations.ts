@@ -995,7 +995,9 @@ export const TRANSLATIONS = {
     "analysis_sentence_8": "{amshaName} (D{amshaNumber}) చార్టులో, భావ అధిపతి {amshaSign}లో ఉన్నాడు, ఇది {amshaThemes} వైపు వ్యాఖ్యానాన్ని మెరుగుపరుస్తుంది.\n",
     "analysis_sentence_9": "",
     "analysis_sentence_10": "షడ్బలం మరియు ఇతర బల కొలమానాలను పరిగణనలోకి తీసుకుంటే, భావ అధిపతి {shadbala} ఫలితాలను చూపిస్తాడు.\n",
-    "analysis_sentence_11": "మొత్తంమీద, {houseNumber}వ భావం {summary}ను సూచిస్తుంది, దాని అధిపతి మరియు అందులో ఉన్నవారి దశ మరియు సంచార కాలంలో ఫలితాలు ప్రముఖంగా వ్యక్తమవుతాయి."
+    "analysis_sentence_11": "మొత్తంమీద, {houseNumber}వ భావం {summary}ను సూచిస్తుంది, దాని అధిపతి మరియు అందులో ఉన్నవారి దశ మరియు సంచార కాలంలో ఫలితాలు ప్రముఖంగా వ్యక్తమవుతాయి.",
+
+    "Ashtakavarga": "అష్టకవర్గ",
   },
   "हिंदी": {
     "Astrology Playground": "ज्योतिष खेल का मैदान",

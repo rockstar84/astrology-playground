@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashaPeriod } from '@/util/VimsottariDashaUtil';
 import { calculateAlanLeoAnalysis } from '@/util/AlanLeoAnalysisUtil';
 import { t as t1 } from '../translations';
@@ -13,8 +13,37 @@ interface VimsottariDashaProps {
   birthDate: Date;
 }
 
+const now = new Date();
+
 const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDate }) => {
   const [currentDashaIndex, setCurrentDashaIndex] = useState(0);
+  const [currentSubDashaPlanet, setCurrentSubDashaPlanet] = useState<string | null>(null);
+
+  useEffect(() => {
+    const now = new Date();
+    let foundMahaDashaIndex = 0;
+    let foundSubDashaPlanet: string | null = null;
+
+    for (let i = 0; i < dashaPeriods.length; i++) {
+      const dasha = dashaPeriods[i];
+      if (now >= dasha.start && now <= dasha.end) {
+        foundMahaDashaIndex = i;
+        // Find current sub-dasha within this maha dasha
+        if (dasha.subPeriods) {
+          for (const subDasha of dasha.subPeriods) {
+            if (now >= subDasha.start && now <= subDasha.end) {
+              foundSubDashaPlanet = subDasha.planet;
+              break;
+            }
+          }
+        }
+        break;
+      }
+    }
+
+    setCurrentDashaIndex(foundMahaDashaIndex);
+    setCurrentSubDashaPlanet(foundSubDashaPlanet);
+  }, [dashaPeriods]);
 
   if (!dashaPeriods || dashaPeriods.length === 0) {
     return null;
@@ -24,10 +53,12 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
 
   const handleNextDasha = () => {
     setCurrentDashaIndex((prevIndex) => (prevIndex + 1) % dashaPeriods.length);
+    setCurrentSubDashaPlanet(null); // Reset sub-dasha highlight when changing maha dasha
   };
 
   const handlePrevDasha = () => {
     setCurrentDashaIndex((prevIndex) => (prevIndex - 1 + dashaPeriods.length) % dashaPeriods.length);
+    setCurrentSubDashaPlanet(null); // Reset sub-dasha highlight when changing maha dasha
   };
 
   const currentDasha = dashaPeriods[currentDashaIndex];
@@ -61,11 +92,14 @@ const VimsottariDasha: React.FC<VimsottariDashaProps> = ({ dashaPeriods, birthDa
           const subPlanetInfo = PLANETS.find(p => p.name === subPeriod.planet);
           const subDashaYears = Math.round(((subPeriod.end.getTime() - subPeriod.start.getTime()) / (1000 * 60 * 60 * 24 * 365.25)) * 100) / 100;
           const { analysis1: subAnalysis1, analysis2: subAnalysis2 } = calculateAlanLeoAnalysis();
+          const isCurrentSubDasha = subPeriod.planet === currentSubDashaPlanet && 
+                                    now >= subPeriod.start && now <= subPeriod.end && 
+                                    dashaPeriods[currentDashaIndex].planet === currentDasha.planet;
 
           return (
             <div
               key={index}
-              className="sub-dasha-segment group"
+              className={`sub-dasha-segment group ${isCurrentSubDasha ? 'current-dasha' : ''}`}
               style={{ width: `${widthPercentage}%` }}
             >
               <div className="flex items-center">

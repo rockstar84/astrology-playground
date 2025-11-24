@@ -35,9 +35,10 @@ interface DroppableHouseProps {
   onRasiClick: (rasiName: string) => void;
   onHouseClick: (houseNumber: number) => void;
   onPlanetClick: (planet: Planet, rasiName: string, houseNumber: number, chartId: string) => void;
+  sarvashtakavargaValue: number | null;
 }
 
-export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetrograde, onRasiClick, onHouseClick, onPlanetClick }: DroppableHouseProps) {
+export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetrograde, onRasiClick, onHouseClick, onPlanetClick, sarvashtakavargaValue: sav }: DroppableHouseProps) {
   const houseId = `house-${sign.sno}`;
   const parts = Array.from({ length: 9 }, (_, i) => i + 1);
   const planetParts = [...planets]; // Copy of planets to iterate over
@@ -49,7 +50,14 @@ export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetr
         let content = null;
 
         if (cell === 1) {
-          content = <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{t(sign.abbr as TranslationKey)}</span>;
+          content = (
+            <div className="flex flex-col items-center">
+              <span className="text-xs font-bold text-blue-300 cursor-pointer" onClick={() => onRasiClick(sign.id)}>{t(sign.abbr as TranslationKey)}</span>
+            </div>
+          );
+        } else if (cell === 2) {
+          const scoreColorClass = sav !== null ? (sav > 28 ? 'text-green-400' : 'text-red-400') : '';
+          content = sav !== null ? (<span className={`text-xs font-bold ${scoreColorClass}`}>{sav}</span>) : ("");
         } else if (cell === 3) {
           content = <span className="text-xs text-gray-400 cursor-pointer" onClick={() => houseNumber !== null && onHouseClick(houseNumber)}>{houseNumber !== null ? `${houseNumber}` : ''}</span>;
         } else {

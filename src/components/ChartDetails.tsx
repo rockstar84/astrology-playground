@@ -28,7 +28,7 @@ export const ChartDetails = ({ birthDetails }: ChartDetailsProps) => {
   }
 
   return (
-    <div className="bg-gray-800 bg-opacity-50 backdrop-blur-md p-4 rounded-lg shadow-lg text-white">
+    <div className="bg-gray-800 bg-opacity-50 backdrop-blur-md p-4 text-white rounded-lg shadow-lg border border-gray-700 mt-8">
       <h2 className="text-xl font-bold mb-4">{t('chart_details')}</h2>
 
       <div className="flex flex-wrap gap-2 mb-4">

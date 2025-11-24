@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import { DraggablePlanet } from '../components/DraggablePlanet';
 import { t as t1, languages } from '../translations';
@@ -11,7 +11,7 @@ import SouthernChart from '../components/SouthernChart';
 import PlanetAttributesTable from '../components/PlanetAttributesTable';
 import { RasiAttributes, rasiAttributes } from '@/data/rasiAttributes';
 import { HouseAttributes, houseAttributes } from '@/data/houseAttributes';
-import { planetAttributes, PlanetAttributes, PLANETS } from '@/data/planetAttributes';
+import { planetAttributes, PlanetAttributes, PLANETS as SvPLANETS } from '@/data/planetAttributes';
 import { starAttributes } from '@/data/starAttributes';
 import { getSignRelativeLocation, getStarAndPada, normalizeDegrees, calculatePlanetAttributes } from '@/util/calcUtil';
 import { AmshaChartUtil, AMSHAS } from '@/util/AmshaChartUtil';
@@ -21,6 +21,8 @@ import TransitForm from '@/components/TransitForm';
 import { DashaPeriod, calculateVimsottariDasha } from '@/util/VimsottariDashaUtil';
 import VimsottariDasha from '@/components/VimsottariDasha';
 import { ChartDetails } from '@/components/ChartDetails';
+import Ashtakavarga from '@/components/Ashtakavarga';
+import { calculateSarvashtakavarga, Planet as AshtakaPlanet, PlanetPositions, PLANETS } from '@/util/AshtakavargaUtil';
 
 export default function Home() {
   const [houseContents, setHouseContents] = useState<{ [key: string]: { [key: number]: (Planet | null)[] } }>({});
@@ -40,6 +42,9 @@ export default function Home() {
   const [selectedPlanetData, setSelectedPlanetData] = useState<Planet | null>(null);
   const [calculatedPlanetAttributes, setCalculatedPlanetAttributes] = useState<{ [key: string]: PlanetAttributes } | null>(null);
   const [showPlanetAttributes, setShowPlanetAttributes] = useState<boolean>(false);
+  const [showVimsottariPanel, setShowVimsottariPanel] = useState<boolean>(false);
+  const [showChartDetailsPanel, setShowChartDetailsPanel] = useState<boolean>(false);
+  const [showAshtakavargaPanel, setShowAshtakavargaPanel] = useState<boolean>(false);
   const [isPlanetsPanelOpen, setIsPlanetsPanelOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'planets' | 'details'>('planets');
   const [chartAmshas, setChartAmshas] = useState<{ [key: string]: number }>({ "CHRT001": 1, "CHRT002": 9 });
@@ -48,17 +53,54 @@ export default function Home() {
   const [birthLocation, setBirthLocation] = useState<{ latitude: number, longitude: number } | null>(null);
   const { calculatePlanetPositions } = usePlanetCalculator();
   const [vimsottariDasha, setVimsottariDasha] = useState<DashaPeriod[] | null>(null);
-  const [activeAnalysisPanel, setActiveAnalysisPanel] = useState<'vimsottari' | 'chartDetails' | null>(null);
 
 
-  const handleVimsottariDasha = () => {
+  useEffect(() => {
     if (!birthDetails || !birthDetails.birthDate) return;
     const moonPosition = birthDetails.planets.find(p => p.id === 'moon');
     if (moonPosition) {
       const dasha = calculateVimsottariDasha(moonPosition, birthDetails.birthDate);
       setVimsottariDasha(dasha);
     }
-  };
+  }, [birthDetails?.birthDate]);
+
+  const ashtakavargaData = useMemo(() => {
+    if (!birthDetails) {
+      return null;
+    }
+
+    const positions: PlanetPositions = {};
+    const lagnaPlanet = birthDetails.planets.find(p => p.id === 'lagna');
+    if (lagnaPlanet) {
+      positions.Lagna = lagnaPlanet.longitude;
+    }
+
+    const toTitleCase = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
+
+    birthDetails.planets.forEach(p => {
+      const planetName = toTitleCase(p.id) as AshtakaPlanet;
+      if (PLANETS.includes(planetName)) {
+        positions[planetName] = p.longitude;
+      }
+    });
+
+    if (!positions.Lagna) return null;
+
+    const lagnaSign = Math.floor(positions.Lagna / 30) + 1;
+    
+    const planetHouses: { [key in AshtakaPlanet]?: number } = {};
+    PLANETS.forEach(planet => {
+      const planetData = birthDetails.planets.find(p => p.id === planet.toLowerCase());
+      if (planetData) {
+        const planetSign = Math.floor(planetData.longitude / 30) + 1;
+        planetHouses[planet] = ((planetSign - lagnaSign + 12) % 12) + 1;
+      }
+    });
+
+    const sarva = calculateSarvashtakavarga(positions);
+
+    return { ...sarva, planetHouses };
+  }, [birthDetails]);
 
   // This method is hack to trigger re-rendering with updated translations
   // Need to check if this works in production build as well
@@ -86,7 +128,7 @@ export default function Home() {
         }
       }
     }
-    const plnt = PLANETS.find(p => p.id === planetId);
+    const plnt = SvPLANETS.find(p => p.id === planetId);
     contents[houseIdx][cellIdx] = {
       id: planetId,
       abbr: plnt ? plnt.abbr : planetId,
@@ -124,7 +166,7 @@ export default function Home() {
       for (const amshaPlanet of amshaChart.planets) {
         const location = (amshaPlanet.sign * 30) + amshaPlanet.degree;
         const { sign, relativeLocation } = getSignRelativeLocation(location);
-        const cellIdx = amshaPlanet.id === 'lagna' ? 1 : 4;
+        const cellIdx = amshaPlanet.id === 'lagna' ? 3 : 4;
         const birthPlanet = birthDetails.planets.find(p => p.id === amshaPlanet.id);
         const retrograde = birthPlanet?.retrograde || false;
         const combust = birthPlanet?.combust || false;
@@ -340,8 +382,9 @@ export default function Home() {
               <div className="flex space-x-2">
                 <button onClick={() => setShowBirthDetailsForm(!showBirthDetailsForm)} className={`py-2 px-4 rounded ${showBirthDetailsForm ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Birth Details')}</button>
                 <button onClick={() => setShowPlanetAttributes(!showPlanetAttributes)} className={`py-2 px-4 rounded ${showPlanetAttributes ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Planetary Details')}</button>
-                <button onClick={() => { handleVimsottariDasha(); setActiveAnalysisPanel('vimsottari'); }} className={`py-2 px-4 rounded ${activeAnalysisPanel === 'vimsottari' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
-                <button onClick={() => setActiveAnalysisPanel('chartDetails')} className={`py-2 px-4 rounded ${activeAnalysisPanel === 'chartDetails' ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('chart_details')}</button>
+                <button onClick={() => setShowVimsottariPanel(!showVimsottariPanel)} className={`py-2 px-4 rounded ${showVimsottariPanel ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Vimsottari Dasha')}</button>
+                <button onClick={() => setShowChartDetailsPanel(!showChartDetailsPanel)} className={`py-2 px-4 rounded ${showChartDetailsPanel ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('chart_details')}</button>
+                <button onClick={() => setShowAshtakavargaPanel(!showAshtakavargaPanel)} className={`py-2 px-4 rounded ${showAshtakavargaPanel ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>{t('Ashtakavarga')}</button>
                 <button onClick={() => setIsPlanetsPanelOpen(!isPlanetsPanelOpen)} className={`py-2 px-4 rounded ${isPlanetsPanelOpen ? 'bg-blue-600' : 'bg-gray-600 hover:bg-gray-700'} text-white font-bold`}>
                   <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
@@ -376,6 +419,7 @@ export default function Home() {
                   handleRasiClick={handleRasiClick}
                   handleHouseClick={handleHouseClick}
                   handlePlanetClick={handlePlanetClick}
+                  sarvashtakavarga={ashtakavargaData?.sarvashtakavarga || null}
                 />
               </div>
               <div>
@@ -398,6 +442,7 @@ export default function Home() {
                   handleRasiClick={handleRasiClick}
                   handleHouseClick={handleHouseClick}
                   handlePlanetClick={handlePlanetClick}
+                  sarvashtakavarga={ashtakavargaData?.sarvashtakavarga || null}
                 />
               </div>
               <div>
@@ -414,8 +459,22 @@ export default function Home() {
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
-            {activeAnalysisPanel === 'vimsottari' && vimsottariDasha && birthDetails && birthDetails.birthDate && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
-            {activeAnalysisPanel === 'chartDetails' && birthDetails && <ChartDetails birthDetails={birthDetails} />}
+            {showVimsottariPanel && vimsottariDasha && birthDetails?.birthDate && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
+            {showAshtakavargaPanel && ashtakavargaData && birthDetails && (
+              <Ashtakavarga
+                sarvashtakavarga={ashtakavargaData.sarvashtakavarga}
+                bhinnaAshtakavargas={ashtakavargaData.bhinnaAshtakavargas}
+                lagnaSign={(() => {
+                    const lagnaPlanet = birthDetails.planets.find(p => p.id === 'lagna');
+                    if (lagnaPlanet) {
+                        return Math.floor(lagnaPlanet.longitude / 30) + 1;
+                    }
+                    return 1; // Default to Aries if not found
+                })()}
+                planetHouses={ashtakavargaData.planetHouses}
+              />
+            )}
+            {showChartDetailsPanel && birthDetails && <ChartDetails birthDetails={birthDetails} />}
           </section>
           {isPlanetsPanelOpen && (
             <aside className="w-1/6 bg-gray-800 p-4 rounded-lg shadow-inner ml-4 flex flex-col">
@@ -436,7 +495,7 @@ export default function Home() {
               <div className="flex-grow overflow-y-auto">
                 {activeTab === 'planets' && (
                   <div className="space-y-2 mt-4">
-                    {PLANETS.map(planet => (
+                    {SvPLANETS.map(planet => (
                       <div key={planet.id} className="flex items-center">
                         <DraggablePlanet
                           chartId=''

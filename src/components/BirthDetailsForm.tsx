@@ -39,12 +39,26 @@ const BirthDetailsForm = ({ onDetailsSubmit }: { onDetailsSubmit: (natalPlanets:
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // Mock formData
-    const mockFormData = {
+    const data = [{
+      name: 'sri',
       date: '1984-12-07',
       time: '15:57:00',
       latitude: 17.01,
       longitude: 81.86,
-    };
+    },{
+      name: 'kas book p 36',
+      date: '1961-10-26',
+      time: '04:15:00',
+      latitude: 21.09,
+      longitude: 79.06,
+    },{
+      name: 'kas book p 242',
+      date: '1972-06-23',
+      time: '01:10:00',
+      latitude: 17.7,
+      longitude: 74.0,
+    }];
+    const mockFormData = data[2];
     const birthDate = new Date(`${mockFormData.date}T${mockFormData.time}Z`);
     console.log("Calculating natal planets position for", birthDate, mockFormData.latitude, mockFormData.longitude);
     const planetPositions = await calculatePlanetPositions(birthDate, mockFormData.latitude, mockFormData.longitude);
