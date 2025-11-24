@@ -71,17 +71,15 @@ export const ChartDetails = ({ birthDetails }: ChartDetailsProps) => {
             if (match) {
               const tag = match[1]; // e.g. "h3"
               const content = para.slice(tag.length + 1).trim(); // remove "h3:" prefix
-              const className = tag.startsWith("l") ? `text-${tag} font-semibold mb-2` : `text-${tag} text-gray-300 whitespace-pre-wrap`;
+              const className = tag.startsWith("l") ? `text-${tag} font-semibold mb-2` : `text-${tag} text-gray-300 whitespace-pre-line`;
 
-              // Dynamically create element
-              const HeadingTag = tag; // React allows capitalized variables as components
               return (
                 <p key={idx} className={className}>
                   {content}
                 </p>
               );
             }
-            return <p key={idx} className="text-gray-300 mb-2 whitespace-pre-wrap">{para}</p>;
+            return <p key={idx} className="text-gray-300 mb-2 whitespace-pre-wrap">{para.length==0?'\n':para}</p>;
           })}
         </div>
       )}

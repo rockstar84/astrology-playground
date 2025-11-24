@@ -55,7 +55,7 @@ export function DroppableHouse({ chartId, houseNumber, sign, planets, toggleRetr
         } else {
           const planet = planetParts[cell - 1];
           if (planet) {
-            content = <DraggablePlanet planet={planet} chartId={chartId} styling={false} retrogradeState={planet.retrograde} toggleRetrograde={toggleRetrograde} onPlanetClick={() => onPlanetClick(planet, sign.id, houseNumber || 0, chartId)}></DraggablePlanet>;
+            content = <DraggablePlanet planet={planet} chartId={chartId} styling={false} retrogradeState={planet.retrograde || false} toggleRetrograde={toggleRetrograde} onPlanetClick={() => onPlanetClick(planet, sign.id, houseNumber || 0, chartId)}></DraggablePlanet>;
           }
         }
         return (

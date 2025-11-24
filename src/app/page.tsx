@@ -44,10 +44,9 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<'planets' | 'details'>('planets');
   const [chartAmshas, setChartAmshas] = useState<{ [key: string]: number }>({ "CHRT001": 1, "CHRT002": 9 });
   const [birthDetails, setBirthDetails] = useState<BirthDetails | null>(null);
-  const [transitBirthDetails, setTransitBirthDetails] = useState<BirthDetails | null>(null);
   const [transitDateTime, setTransitDateTime] = useState<Date>(new Date());
   const [birthLocation, setBirthLocation] = useState<{ latitude: number, longitude: number } | null>(null);
-  const { calculatePlanetPositions, isCalculating, error } = usePlanetCalculator();
+  const { calculatePlanetPositions } = usePlanetCalculator();
   const [vimsottariDasha, setVimsottariDasha] = useState<DashaPeriod[] | null>(null);
   const [activeAnalysisPanel, setActiveAnalysisPanel] = useState<'vimsottari' | 'chartDetails' | null>(null);
 
@@ -144,12 +143,12 @@ export default function Home() {
     // Calculate D1 (Rashi) chart attributes
     const calculatedAttributes = {} as { [key in PlanetId]: PlanetAttributes };
     const lagna = natalPlanets.find(p => p.id === 'lagna') || natalPlanets[0];
-    const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.retrograde, false, -1, 1);
+    const attributes = calculatePlanetAttributes(lagna.id, lagna.longitude, lagna.retrograde || false, false, -1, 1);
     calculatedAttributes[lagna.id] = attributes;
     const lagnaHseNo = attributes.house || 1;
     for (const p of natalPlanets) {
       if (p.id === 'lagna') continue;
-      calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.retrograde, p.combust, -1, lagnaHseNo);
+      calculatedAttributes[p.id] = calculatePlanetAttributes(p.id, p.longitude, p.retrograde || false, p.combust || false, -1, lagnaHseNo);
     }
     setCalculatedPlanetAttributes(calculatedAttributes);
 
@@ -230,7 +229,7 @@ export default function Home() {
     setSelectedPlanetId(planetId);
     setSelectedChartId(chartId);
     setSelectedPlanetData(planet);
-    const attributes = calculatePlanetAttributes(planetId, planet.location, planet.retrograde, planet.combust, houseNumber);
+    const attributes = calculatePlanetAttributes(planetId, planet.location, planet.retrograde || false, planet.combust || false, houseNumber);
     setSelectedPlanetAttributes(attributes);
     setEditLocation(false);
   };
@@ -245,7 +244,6 @@ export default function Home() {
     setSelectedPlanetId(null);
     setSelectedPlanetAttributes(null);
     setBirthDetails(null);
-    setTransitBirthDetails(null);
     setChartAmshas({ "CHRT001": 1, "CHRT002": 9 });
   };
 
@@ -318,7 +316,6 @@ export default function Home() {
       const transitPlanets = await calculatePlanetPositions(transitDateTime, birthLocation.latitude, birthLocation.longitude);
     if (transitPlanets) {
       const newTransitBirthDetails: BirthDetails = { planets: transitPlanets, birthDate: transitDateTime };
-      setTransitBirthDetails(newTransitBirthDetails);
       handleAmshaChange("CHRT003", 1, newTransitBirthDetails);
     }
     })();
@@ -417,7 +414,7 @@ export default function Home() {
               </div>
             </div>
             {showPlanetAttributes && <PlanetAttributesTable planetAttributes={calculatedPlanetAttributes} />}
-            {activeAnalysisPanel === 'vimsottari' && vimsottariDasha && birthDetails && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
+            {activeAnalysisPanel === 'vimsottari' && vimsottariDasha && birthDetails && birthDetails.birthDate && <VimsottariDasha dashaPeriods={vimsottariDasha} birthDate={birthDetails.birthDate} />}
             {activeAnalysisPanel === 'chartDetails' && birthDetails && <ChartDetails birthDetails={birthDetails} />}
           </section>
           {isPlanetsPanelOpen && (
