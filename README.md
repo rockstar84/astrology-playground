@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Astrology Playground
+
+An interactive web application for exploring Vedic astrology concepts. This tool allows users to generate and analyze astrological charts, providing deep insights into planetary positions and their influences.
+
+## Features
+
+- **Birth Chart Generation:** Create a natal (Rashi) chart based on birth date, time, and location.
+- **Divisional Charts (Amshas):** Generate various divisional charts (like Navamsha D9) to analyze specific areas of life.
+- **Transit Charts:** View the current positions of planets in transit and compare them with the birth chart.
+- **Vimsottari Dasha:** Calculate and display the Vimsottari Dasha periods to understand planetary cycles.
+- **Ashtakavarga System:**
+    - Calculate and display Bhinna Ashtakavarga and Sarvashtakavarga scores.
+    - View Sarvashtakavarga values directly in the divisional charts.
+    - Color-coded tables for easy analysis.
+- **Interactive Charts:** Drag and drop planets onto the chart to see how their positions affect calculations.
+- **Detailed Information:** Get detailed attributes for each planet, sign (Rasi), house (Bhava), and star (Nakshatra).
+- **Multi-language Support:** The application supports multiple languages for a more inclusive experience.
+
+## Technologies Used
+
+- **Frontend:** [Next.js](https://nextjs.org), [React](https://reactjs.org), [TypeScript](https://www.typescriptlang.org), [Tailwind CSS](https://tailwindcss.com)
+- **Astrological Calculations:** [swisseph-v2](https://www.npmjs.com/package/swisseph-v2)
+- **Drag and Drop:** [DND Kit](https://dndkit.com)
+- **Testing:** [Jest](https://jestjs.io)
 
 ## Getting Started
 
-First, run the development server:
+To get a local copy up and running, follow these simple steps.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Prerequisites
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need to have [Node.js](https://nodejs.org/en/) and npm installed on your machine.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Installation & Running
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1.  Clone the repo.
+2.  Install NPM packages:
+    ```sh
+    npm install
+    ```
+3.  Run the development server:
+    ```sh
+    npm run dev
+    ```
+4.  Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Learn More
+## Author
 
-To learn more about Next.js, take a look at the following resources:
+**Sateesh Gampala**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the MIT License.

@@ -583,7 +583,8 @@ export default function Home() {
             </aside>
           )}
         </main>
-        <footer className="bg-gray-800 p-4 shadow-md mt-4">
+        <footer className="bg-gray-800 p-4 shadow-md mt-4 text-white text-center text-sm">
+          <p>Copyright &copy; {new Date().getFullYear()} Sateesh Gampala. All rights reserved.</p>
         </footer>
       </div>
     </DndContext>
